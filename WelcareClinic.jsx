@@ -9,6 +9,7 @@ import CareProcess from "./CareProcess.jsx";
 import PatientTestimonials from "./PatientTestimonials.jsx";
 import VisitBooking from "./VisitBooking.jsx";
 import WelcareChatAssistant from "./WelcareChatAssistant.jsx";
+import clinicLogo from "./welcare-logo.png";
 
 const PHONE = "09633336625";
 const PHONE_TXT = "096333 36625";
@@ -17,10 +18,12 @@ const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnumm
 const GOOGLE_REVIEWS = "https://www.google.com/search?q=Welcare+Physiotherapy+clinic+Kanhangad+reviews";
 const ADDRESS = "Kunnummal Rd, Kottacherry, Puthiyavalapu, Kanhangad, Keralam 671315";
 
-const HERO_FRAMES = Array.from(
-  { length: 240 },
-  (_, n) => `/frames/frame_${String(n).padStart(6, "0")}.jpg`
-);
+const heroFrameUrls = import.meta.glob("./new vedio/frame_*.jpg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const HERO_FRAMES = Object.keys(heroFrameUrls).sort().map((path) => heroFrameUrls[path]);
 
 const GROUPS = [
   {
@@ -366,197 +369,100 @@ function ServiceIcon({ kind }) {
   );
 }
 
-/* Strictly scroll-driven canvas sequence using ./new vedio/frame_XXXXXX.jpg (no autoplay) */
-function HeroVideoCanvas({ heroRef, heroContentRef, readoutRef, heroProgressBarRef }) {
-  const canvasRef = useRef(null);
+function HeroBackground({ heroRef, heroContentRef }) {
+  const imageRef = useRef(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const total = HERO_FRAMES.length;
-    const imgs = new Array(total);
-    let currentFrame = 0;
-    let targetFrame = 0;
-    let drawnIdx = -1;
-    let lastReadoutIdx = -1;
-    let rafId = 0;
-    let canvasW = 0;
-    let canvasH = 0;
-    let canvasDpr = 1;
+    const image = imageRef.current;
+    const hero = heroRef.current;
+    const content = heroContentRef.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const lastFrame = HERO_FRAMES.length - 1;
+    const frameCache = new Map();
+    const failed = new Set();
+    let active = true;
+    let pending = 0;
+    let target = 0;
+    let direction = 1;
+    let displayed = 0;
+    let raf = 0;
 
-    const canvas = canvasRef.current;
-    const ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    const syncCanvasSize = () => {
-      if (!canvas || !ctx) return false;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return false;
-      if (w !== canvasW || h !== canvasH || dpr !== canvasDpr) {
-        canvasW = w;
-        canvasH = h;
-        canvasDpr = dpr;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return true;
-      }
-      return false;
-    };
-
-    const drawCover = (img) => {
-      if (!ctx || !img || !img.complete || !img.naturalWidth) return;
-      if (!canvasW || !canvasH) syncCanvasSize();
-      if (!canvasW || !canvasH) return;
-
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
-      const scale = Math.max(canvasW / iw, canvasH / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = canvasW > 860 ? (canvasW - dw) * 0.65 : (canvasW - dw) * 0.5;
-      const dy = (canvasH - dh) * 0.5;
-
-      ctx.drawImage(img, dx, dy, dw, dh);
-    };
-
-    const findNearestLoaded = (idx) => {
-      if (imgs[idx]) return idx;
-      for (let offset = 1; offset < total; offset++) {
-        if (idx - offset >= 0 && imgs[idx - offset]) return idx - offset;
-        if (idx + offset < total && imgs[idx + offset]) return idx + offset;
-      }
-      return -1;
-    };
-
-    const renderFrame = (idx, forceRedraw = false) => {
-      const clamped = Math.max(0, Math.min(total - 1, idx));
-      if (clamped !== lastReadoutIdx) {
-        lastReadoutIdx = clamped;
-        if (readoutRef.current) {
-          readoutRef.current.textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-        }
-      }
-      const loadedIdx = findNearestLoaded(clamped);
-      if (loadedIdx !== -1 && (forceRedraw || loadedIdx !== drawnIdx)) {
-        drawnIdx = loadedIdx;
-        drawCover(imgs[loadedIdx]);
-      }
-    };
-
-    const loadIndex = (i) =>
-      new Promise((resolve) => {
-        if (imgs[i]) return resolve(imgs[i]);
-        const img = new Image();
-        img.decoding = "async";
-        if (i === 0) img.fetchPriority = "high";
-        img.onload = async () => {
-          try {
-            if (img.decode) await img.decode();
-          } catch {}
-          if (cancelled) return resolve(null);
-          imgs[i] = img;
-          const wanted = Math.round(currentFrame);
-          if (i === 0 || Math.abs(i - wanted) <= 2) {
-            renderFrame(wanted, i === wanted);
+    // Decode the current frame first and keep a few nearby frames warm for scrubbing.
+    function loadFrames() {
+      if (!active || motion.matches) return;
+      const candidates = [target, target + direction, target + 2 * direction, target - direction];
+      for (const index of candidates) {
+        if (pending >= 3) break;
+        if (index <= 0 || index > lastFrame || frameCache.has(index) || failed.has(index)) continue;
+        const frame = new Image();
+        frame.src = HERO_FRAMES[index];
+        frameCache.set(index, frame);
+        pending++;
+        frame.decode().then(() => {
+          if (!active || motion.matches) return;
+          if (Math.abs(index - target) < Math.abs(displayed - target)) {
+            image.src = frame.src;
+            displayed = index;
           }
-          resolve(img);
-        };
-        img.onerror = () => resolve(null);
-        img.src = HERO_FRAMES[i];
-      });
-
-    syncCanvasSize();
-    loadIndex(0).then(async () => {
-      if (cancelled) return;
-      const milestones = [];
-      for (let m = 12; m < total - 1; m += 12) milestones.push(m);
-      milestones.push(total - 1);
-      await Promise.all(milestones.map((idx) => loadIndex(idx)));
-
-      const remaining = [];
-      for (let i = 1; i < total; i++) {
-        if (!imgs[i]) remaining.push(i);
+        }).catch(() => {
+          failed.add(index);
+        }).finally(() => {
+          pending--;
+          loadFrames();
+        });
       }
-      const batchSize = 16;
-      for (let start = 0; start < remaining.length; start += batchSize) {
-        if (cancelled) return;
-        await Promise.all(
-          remaining.slice(start, start + batchSize).map((idx) => loadIndex(idx))
-        );
-      }
-    });
+    }
 
-    const stepTween = () => {
-      rafId = 0;
-      if (cancelled) return;
-      const diff = targetFrame - currentFrame;
-      if (reducedMotion || Math.abs(diff) < 0.04) {
-        currentFrame = targetFrame;
-        renderFrame(Math.round(currentFrame));
+    function update() {
+      raf = 0;
+      if (motion.matches) {
+        image.src = HERO_FRAMES[0];
+        displayed = target = 0;
+        content.style.transform = "";
+        content.style.opacity = "";
+        frameCache.clear();
         return;
       }
-      currentFrame += diff * 0.22;
-      renderFrame(Math.round(currentFrame));
-      rafId = requestAnimationFrame(stepTween);
-    };
-
-    const onScroll = () => {
-      const heroEl = heroRef.current;
-      if (!heroEl) return;
-      const rect = heroEl.getBoundingClientRect();
-      const scrollable = Math.max(rect.height - window.innerHeight, 1);
-      const raw = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-      targetFrame = raw * (total - 1);
-
-      if (heroProgressBarRef?.current) {
-        heroProgressBarRef.current.style.transform = `scaleX(${raw})`;
+      const rect = hero.getBoundingClientRect();
+      const travel = Math.max(rect.height - image.clientHeight, 1);
+      const progress = Math.min(1, Math.max(0, -rect.top / travel));
+      const next = Math.round(progress * lastFrame);
+      const lift = Math.max(0, (progress - 0.55) / 0.45);
+      content.style.transform = `translate3d(0, ${-lift * 28}px, 0)`;
+      content.style.opacity = String(1 - lift * 0.72);
+      if (next !== target) direction = Math.sign(next - target);
+      target = next;
+      for (const index of frameCache.keys()) {
+        if (Math.abs(index - target) > 4) frameCache.delete(index);
       }
-
-      if (heroContentRef?.current && !reducedMotion) {
-        const lift = Math.max(0, (raw - 0.55) / 0.45);
-        heroContentRef.current.style.transform = `translate3d(0, ${-lift * 28}px, 0)`;
-        heroContentRef.current.style.opacity = String(Math.max(0.15, 1 - lift * 0.72));
+      const cached = frameCache.get(target);
+      if (target !== displayed && (target === 0 || cached?.naturalWidth)) {
+        image.src = HERO_FRAMES[target];
+        displayed = target;
       }
+      if (rect.bottom > 0) loadFrames();
+    }
 
-      if (reducedMotion) {
-        currentFrame = targetFrame;
-        renderFrame(Math.round(currentFrame));
-      } else if (!rafId) {
-        rafId = requestAnimationFrame(stepTween);
-      }
-    };
+    function scheduleUpdate() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
 
-    const onResize = () => {
-      if (syncCanvasSize()) {
-        renderFrame(Math.round(currentFrame), true);
-      }
-      onScroll();
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-
+    update();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    motion.addEventListener("change", scheduleUpdate);
     return () => {
-      cancelled = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      active = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      motion.removeEventListener("change", scheduleUpdate);
     };
-  }, [heroRef, heroContentRef, readoutRef]);
+  }, [heroRef, heroContentRef]);
 
   return (
     <div className="hero-media" aria-hidden="true">
-      <img
-        src={HERO_FRAMES[0]}
-        alt=""
-        className="hero-poster"
-        loading="eager"
-        decoding="sync"
-      />
-      <canvas ref={canvasRef} className="hero-canvas" />
+      <img ref={imageRef} src={HERO_FRAMES[0]} alt="" className="hero-poster" />
       <div className="hero-overlay" />
     </div>
   );
@@ -1608,8 +1514,6 @@ export default function WelcareClinic() {
   const heroRef = useRef(null);
   const heroContentRef = useRef(null);
   const barRef = useRef(null);
-  const heroProgressBarRef = useRef(null);
-  const readoutRef = useRef(null);
   const stageRef = useRef(null);
   const processRef = useRef(null);
   const processBarRef = useRef(null);
@@ -1717,7 +1621,7 @@ export default function WelcareClinic() {
         <button className="brand" onClick={() => go("top")} aria-label="Welcare Physiotherapy Clinic">
           <span className="brand-pill">
             <img
-              src="./welcare-logo.png"
+              src={clinicLogo}
               alt="Welcare Physiotherapy Clinic"
               className="brand-logo-img"
             />
@@ -1760,12 +1664,7 @@ export default function WelcareClinic() {
       {/* 1. EDITORIAL HERO SECTION (Clean Scroll-Driven VEDIO Showcase, No Buttons, No 3D Overlay) */}
       <section id="top" className="hero" ref={heroRef}>
         <div className="hero-sticky">
-          <HeroVideoCanvas
-            heroRef={heroRef}
-            heroContentRef={heroContentRef}
-            readoutRef={readoutRef}
-            heroProgressBarRef={heroProgressBarRef}
-          />
+          <HeroBackground heroRef={heroRef} heroContentRef={heroContentRef} />
 
           <div className="container hero-inner">
             <div className="hero-content" ref={heroContentRef}>
@@ -1921,7 +1820,7 @@ export default function WelcareClinic() {
             >
               <span className="brand-pill footer-pill">
                 <img
-                  src="./welcare-logo.png"
+                  src={clinicLogo}
                   alt="Welcare Physiotherapy Clinic"
                   className="brand-logo-img"
                 />
@@ -2380,8 +2279,7 @@ const CSS = `
   inset: 0;
   z-index: 0;
 }
-.hero-poster,
-.hero-canvas {
+.hero-poster {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2406,7 +2304,7 @@ const CSS = `
 .hero-content {
   max-width: 540px;
   will-change: transform, opacity;
-  animation: heroEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: heroEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @keyframes heroEnter {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }

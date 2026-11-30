@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import orthopedic from "./images/focus/focus-orthopedic.jpg";
+import neurological from "./images/focus/focus-neurological.jpg";
+import pediatric from "./images/focus/focus-pediatric.jpg";
 
 const FOCUS_AREAS = [
   {
@@ -24,7 +27,7 @@ const FOCUS_AREAS = [
     accentSoft: "rgba(15, 118, 110, 0.14)",
     wavePath: "M0 24 Q 45 6, 90 20 T 180 14 T 270 22 T 360 12",
     servicePreset: "Back & Spine Pain",
-    image: "./images/focus/focus-orthopedic.jpg",
+    image: orthopedic,
     pos: "center 24%",
   },
   {
@@ -50,7 +53,7 @@ const FOCUS_AREAS = [
     accentSoft: "rgba(243, 193, 103, 0.2)",
     wavePath: "M0 18 H 65 L 82 5 L 98 30 L 116 14 L 130 18 H 210 L 228 6 L 244 29 L 260 18 H 360",
     servicePreset: "Neurological & Vestibular Care",
-    image: "./images/focus/focus-neurological.jpg",
+    image: neurological,
     pos: "center 18%",
   },
   {
@@ -76,7 +79,7 @@ const FOCUS_AREAS = [
     accentSoft: "rgba(2, 132, 199, 0.14)",
     wavePath: "M0 17 C 45 4, 90 30, 135 17 C 180 4, 225 30, 270 17 C 315 6, 340 24, 360 17",
     servicePreset: "Paediatric / Geriatric Physiotherapy",
-    image: "./images/focus/focus-pediatric.jpg",
+    image: pediatric,
     pos: "center 22%",
   },
 ];

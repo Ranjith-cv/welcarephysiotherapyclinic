@@ -1,4 +1,10 @@
 import { useState, useEffect } from "react";
+import manualTherapy from "./images/services/service-manual-therapy.jpg";
+import electrotherapy from "./images/services/service-electrotherapy.jpg";
+import dryNeedling from "./images/services/service-dry-needling.jpg";
+import painManagement from "./images/services/service-pain-management.jpg";
+import postSurgical from "./images/services/service-post-surgical.jpg";
+import neuroCare from "./images/services/service-neuro-care.jpg";
 
 const CARDS = [
   {
@@ -9,7 +15,7 @@ const CARDS = [
     chips: ["Stretching", "Strengthening", "Mobilisation"],
     accent: "#009E49",
     accentSoft: "rgba(0, 158, 73, 0.22)",
-    image: "./images/services/service-manual-therapy.jpg",
+    image: manualTherapy,
     pos: "center 20%",
   },
   {
@@ -20,7 +26,7 @@ const CARDS = [
     chips: ["Ultrasound", "Stimulation", "Robotic hand glove"],
     accent: "#0C4DA2",
     accentSoft: "rgba(12, 77, 162, 0.22)",
-    image: "./images/services/service-electrotherapy.jpg",
+    image: electrotherapy,
     pos: "center center",
   },
   {
@@ -31,7 +37,7 @@ const CARDS = [
     chips: ["Trigger points", "Taping"],
     accent: "#D92323",
     accentSoft: "rgba(217, 35, 35, 0.22)",
-    image: "./images/services/service-dry-needling.jpg",
+    image: dryNeedling,
     pos: "center center",
   },
   {
@@ -42,7 +48,7 @@ const CARDS = [
     chips: ["Back", "Neck", "Knee", "Heel", "Elbow"],
     accent: "#0D9488",
     accentSoft: "rgba(13, 148, 136, 0.22)",
-    image: "./images/services/service-pain-management.jpg",
+    image: painManagement,
     pos: "center 18%",
   },
   {
@@ -53,7 +59,7 @@ const CARDS = [
     chips: ["TKR", "Ligament", "Fractures", "PIVD"],
     accent: "#0284C7",
     accentSoft: "rgba(2, 132, 199, 0.22)",
-    image: "./images/services/service-post-surgical.jpg",
+    image: postSurgical,
     pos: "center 18%",
   },
   {
@@ -64,7 +70,7 @@ const CARDS = [
     chips: ["Stroke", "Neuro", "Children", "Older adults"],
     accent: "#4F46E5",
     accentSoft: "rgba(79, 70, 229, 0.22)",
-    image: "./images/services/service-neuro-care.jpg",
+    image: neuroCare,
     pos: "center 16%",
   },
 ];
