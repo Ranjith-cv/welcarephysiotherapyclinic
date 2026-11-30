@@ -1,3 +1,4 @@
+import CardModel from "./CardModel.jsx";
 import { useState, useEffect, useRef } from "react";
 
 const CATEGORIES = [
@@ -433,7 +434,7 @@ export default function ClinicalDirectory() {
 
                 <div className="cd-card-body">
                   <div className="cd-card-top">
-                    <CardIcon3D theme={cat.theme} />
+                    <CardModel kind={cat.theme}><CardIcon3D theme={cat.theme} /></CardModel>
                   </div>
 
                   <h3 className="cd-card-title">{cat.name}</h3>

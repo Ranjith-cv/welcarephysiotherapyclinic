@@ -1,3 +1,4 @@
+import CardModel from "./CardModel.jsx";
 import AnatomyModel from "./AnatomyModel.jsx";
 import { useState, useEffect, useRef } from "react";
 
@@ -54,7 +55,7 @@ function Card({ s, i }) {
     <div ref={vis} className={`cw ${on ? "in" : ""}`} style={{ transitionDelay: `${i * 140}ms` }}>
       <article className="card" ref={ref} onPointerMove={move} onPointerLeave={leave} style={{ "--c": s.c }}>
         <div className="card-in">
-          <div className="stage"><Scene k={s.k} /></div>
+          <div className="stage"><CardModel kind={s.k}><Scene k={s.k} /></CardModel></div>
           <div className="txt">
             <span className="num">{s.n}</span>
             <h3>{s.t}</h3>

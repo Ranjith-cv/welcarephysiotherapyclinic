@@ -1,3 +1,4 @@
+import CardModel from "./CardModel.jsx";
 import { useState, useEffect, useRef } from "react";
 
 import AnatomyModel from "./AnatomyModel.jsx";
@@ -195,7 +196,7 @@ function Stat({ s, i }) {
                 <Count to={s.to} dec={s.dec} suf={s.suf} go={on} />
               </strong>
               <div className="ab-sstage">
-                <Scene k={s.k} />
+                <CardModel kind={s.k}><Scene k={s.k} /></CardModel>
               </div>
             </div>
             <span className="ab-lab">{s.label}</span>
