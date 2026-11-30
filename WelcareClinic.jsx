@@ -18,7 +18,7 @@ const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnumm
 const GOOGLE_REVIEWS = "https://www.google.com/search?q=Welcare+Physiotherapy+clinic+Kanhangad+reviews";
 const ADDRESS = "Kunnummal Rd, Kottacherry, Puthiyavalapu, Kanhangad, Keralam 671315";
 
-const heroFrameUrls = import.meta.glob("./new vedio/frame_*.jpg", {
+const heroFrameUrls = import.meta.glob("./images/hero/frame_*.jpg", {
   eager: true,
   query: "?url",
   import: "default",
