@@ -1240,7 +1240,8 @@ const CSS = `
   }
   .cf-pathway-btn,
   .cf-cta-btn {
-    justify-content: center;
+    flex: none;
+    white-space: normal;
   }
 }
 
