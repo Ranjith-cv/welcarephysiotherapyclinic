@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
+import AnatomyModel from "./AnatomyModel.jsx";
+
 const STATS = [
   { k: "coin", c: "#EDB95B", tag: "VERIFIED SCORE", to: 5, dec: 1, suf: "", label: "Google rating", foot: "Based on 110 Google reviews" },
   { k: "bars", c: "#5ED9C0", tag: "LOCAL TRUST", to: 110, dec: 0, suf: "+", label: "Patient reviews", foot: "Shared by real patients" },
@@ -55,122 +57,6 @@ function Count({ to, dec, suf, go }) {
       {v.toFixed(dec)}
       {suf}
     </>
-  );
-}
-
-/* ---------- draggable 3D spine ---------- */
-function Spine() {
-  const rot = useRef(null);
-  const st = useRef({ ry: -28, v: 0.25, drag: false, x: 0 });
-  const N = 9;
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      if (rot.current) rot.current.style.transform = "rotateX(-9deg) rotateY(-28deg)";
-      return;
-    }
-    let raf;
-    const loop = () => {
-      const s = st.current;
-      if (!s.drag) {
-        s.ry += s.v;
-        s.v += (0.25 - s.v) * 0.03;
-      }
-      if (rot.current) rot.current.style.transform = `rotateX(-9deg) rotateY(${s.ry}deg)`;
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  const down = (e) => {
-    st.current.drag = true;
-    st.current.x = e.clientX;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const move = (e) => {
-    const s = st.current;
-    if (!s.drag) return;
-    const dx = e.clientX - s.x;
-    s.x = e.clientX;
-    s.ry += dx * 0.6;
-    s.v = dx * 0.6;
-  };
-  const up = () => {
-    st.current.drag = false;
-  };
-  return (
-    <div className="ab-spwrap">
-      <div className="ab-glow" />
-      <div
-        className="ab-spscene"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      >
-        <div className="ab-spine">
-          <div className="ab-rot" ref={rot}>
-            {Array.from({ length: N }).map((_, i) => {
-              const sc = 0.74 + (i / (N - 1)) * 0.36;
-              const w = 112 * sc;
-              const y = 20 + i * 46;
-              const x = Math.sin(i * 0.75) * 9;
-              return (
-                <div key={i}>
-                  <div className="ab-vg" style={{ top: y, transform: `translateX(${x}px)` }}>
-                    {[0, 1, 2, 3, 4, 5].map((k) => (
-                      <i
-                        key={k}
-                        className={`ab-dsk ${k === 5 ? "top" : ""}`}
-                        style={{
-                          width: w,
-                          height: w,
-                          left: -w / 2,
-                          top: -w / 2,
-                          transform: `rotateX(90deg) translateZ(${k * 2.2}px)`,
-                        }}
-                      />
-                    ))}
-                    {[0, 138, 222].map((a) => (
-                      <b
-                        key={a}
-                        className="ab-tp"
-                        style={{
-                          width: 38 * sc,
-                          transform: `rotateY(${a}deg) translateZ(${w / 2 - 4}px)`,
-                        }}
-                      />
-                    ))}
-                    {[28, 152, 208].map((a) => (
-                      <u
-                        key={a}
-                        className="ab-nv"
-                        style={{
-                          transform: `rotateY(${a}deg) translateZ(${w / 2 + 6}px) rotateZ(38deg)`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="ab-vg" style={{ top: y + 25, transform: `translateX(${x}px)` }}>
-                    <i
-                      className="ab-ringd"
-                      style={{
-                        width: w * 0.92,
-                        height: w * 0.92,
-                        left: -w * 0.46,
-                        top: -w * 0.46,
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-            <i className="ab-signal" />
-          </div>
-        </div>
-        <i className="ab-shadow" />
-      </div>
-      <p className="ab-cap">DRAG TO ROTATE &middot; SPINAL ALIGNMENT 100%</p>
-    </div>
   );
 }
 
@@ -328,7 +214,7 @@ export default function AboutClinic() {
     <section id="about" className="ab">
       <style>{CSS}</style>
       <div className="ab-wrap" ref={ref}>
-        <Spine />
+        <AnatomyModel kind="spine" />
         <div className="ab-right">
           <p className={`ab-eyebrow ab-rise ${on ? "in" : ""}`}>ABOUT THE CLINIC</p>
           <h2>
@@ -370,25 +256,6 @@ const CSS = `
 .ab-eyebrow.ab-rise.in,.ab-lead.ab-rise.in{transform:none}
 .ab-lead{font-size:1.2rem;color:#4A5D73;max-width:700px;margin:18px 0 28px}
 .ab-hr{border:0;height:1px;background:#E2DED4;margin:0 0 34px}
-/* spine */
-.ab-spwrap{position:relative;display:flex;flex-direction:column;align-items:center}
-.ab-glow{position:absolute;width:340px;height:340px;top:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,158,73,.2),transparent);animation:abPl 5s ease-in-out infinite}
-@keyframes abPl{50%{transform:scale(1.15);opacity:.7}}
-.ab-spscene{position:relative;width:300px;height:520px;perspective:1300px;cursor:grab;touch-action:pan-y;user-select:none}
-.ab-spscene:active{cursor:grabbing}
-.ab-spine{position:absolute;left:50%;top:20px;width:0;height:0;transform-style:preserve-3d}
-.ab-rot{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.ab-vg{position:absolute;left:0;width:0;height:0;transform-style:preserve-3d}
-.ab-vg i,.ab-vg b,.ab-vg u{position:absolute;display:block}
-.ab-dsk{border-radius:50%;background:linear-gradient(#cfc8b6,#e3ddcd)}
-.ab-dsk.top{background:radial-gradient(circle at 40% 35%,#fffdf6,#ebe5d6 60%,#cdc6b3);box-shadow:0 0 0 1px rgba(0,0,0,.04)}
-.ab-tp{left:-19px;top:-7px;height:12px;border-radius:6px;background:linear-gradient(#f3efe4,#cfc8b6);box-shadow:0 3px 6px rgba(0,0,0,.12)}
-.ab-nv{left:-1px;top:6px;width:2px;height:34px;border-radius:2px;background:linear-gradient(#E3B24D,rgba(227,178,77,.1))}
-.ab-ringd{border-radius:50%;border:8px solid var(--teal);transform:rotateX(90deg);box-shadow:0 4px 10px rgba(0,158,73,.35),inset 0 0 8px rgba(0,0,0,.25)}
-.ab-signal{position:absolute;left:-7px;top:0;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#E3B24D 60%);box-shadow:0 0 22px #E3B24D;animation:abSig 3.6s ease-in-out infinite}
-@keyframes abSig{0%{top:440px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:10px;opacity:0}}
-.ab-shadow{position:absolute;left:50%;bottom:6px;width:230px;height:36px;margin-left:-115px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,33,56,.25),transparent)}
-.ab-cap{color:#00823B;font-weight:700;letter-spacing:.1em;font-size:.82rem;text-align:center;margin:6px 0 0}
 /* stat cards: dark premium glass */
 .ab-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1400px}
 .ab-cw{opacity:0;transform:perspective(900px) rotateX(40deg) translateY(80px);transform-origin:50% 100%;transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -439,9 +306,9 @@ const CSS = `
 .ab-g3{left:26px;top:26px;width:48px;height:48px;animation:abGz 3.5s linear infinite}
 @keyframes abGy{to{transform:rotateY(360deg)}}@keyframes abGx{to{transform:rotateX(360deg)}}@keyframes abGz{from{transform:rotateX(70deg) rotateZ(0)}to{transform:rotateX(70deg) rotateZ(360deg)}}
 .ab-gcore{left:39px;top:39px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#EDB95B 55%,#8f6313);box-shadow:0 0 26px rgba(237,185,91,.8);animation:abDot 2.4s infinite}
-@media(max-width:1100px){.ab-wrap{grid-template-columns:1fr;gap:20px}.ab-spscene{height:480px}.ab-spine{transform:scale(.9)}.ab-cards{gap:20px}}
+@media(max-width:1100px){.ab-wrap{grid-template-columns:1fr;gap:20px}.ab-cards{gap:20px}}
 @media(max-width:700px){
- .ab{padding:64px 5vw}.ab-spscene{width:260px;height:420px}.ab-spine{transform:scale(.74);top:0}.ab-glow{width:260px;height:260px}
+ .ab{padding:64px 5vw}
  .ab-cards{display:grid;grid-template-columns:1fr;gap:14px;margin:0;padding:0;overflow:visible}
  .ab-cards .ab-cw{opacity:1;transform:none}
  .ab-flt{animation:none}

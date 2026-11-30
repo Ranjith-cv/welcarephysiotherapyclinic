@@ -98,6 +98,9 @@ const ART = {
   ),
 };
 
+import { useVisibleScene } from "./useVisibleScene.js";
+const loadModels = () => import("./equipmentScene.js");
+
 const ITEMS = [
   { k: "ultrasound", c: "#009E49", t: "Therapeutic Ultrasound", s: "Deep tissue inflammation relief" },
   { k: "electro", c: "#0C4DA2", t: "Electrotherapy Unit", s: "Circulation and pain relief" },
@@ -163,7 +166,7 @@ function Tile({ it, idx }) {
   return (
     <div className="eq-tile" style={{ "--c": it.c }}>
       <div className="eq-tin" ref={ref} onPointerMove={move} onPointerLeave={leave}>
-        <div className="eq-art" style={{ animationDelay: `${(idx % 4) * -1.1}s` }}>
+        <div className="eq-art" data-device={it.k} style={{ animationDelay: `${(idx % 4) * -1.1}s` }}>
           <span className="eq-plate" />
           <svg viewBox="0 0 100 100" className="eq-ill" aria-hidden="true">
             {ART[it.k]}
@@ -198,6 +201,8 @@ function Row({ items, rev, dur }) {
 export default function EquipmentSection() {
   const [ref, on] = useIn();
   const [gref, gon] = useIn(0.08);
+  const deck = useRef(null);
+  useVisibleScene(deck, loadModels);
   return (
     <section id="equipment" className="eq">
       <style>{CSS}</style>
@@ -232,8 +237,10 @@ export default function EquipmentSection() {
         </p>
       </div>
 
-      <Row items={ROW1} dur="46s" />
-      <Row items={ROW2} rev dur="52s" />
+      <div ref={deck} className="eq-deck">
+        <Row items={ROW1} dur="60s" />
+        <Row items={ROW2} rev dur="68s" />
+      </div>
 
       <div className="eq-groups" ref={gref}>
         {GROUPS.map(([t, d, c], i) => (
@@ -256,7 +263,7 @@ const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Instrument+Serif:ital@1&display=swap');
 .eq{--teal:#009E49;position:relative;background:radial-gradient(900px 420px at 50% 0%,rgba(0,158,73,.07),transparent 70%),#FAF9F5;color:#0B2138;font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:96px 0 88px;overflow:hidden;line-height:1.5;scroll-margin-top:96px;border-top:1px solid #E3E5E0}
 .eq *{box-sizing:border-box}
-.eq-head{text-align:center;padding:0 5vw;margin-bottom:52px}
+.eq-head{text-align:center;padding:0 5vw;margin-bottom:32px}
 .wc .eq-eyebrow,.eq-eyebrow{color:var(--teal);letter-spacing:.16em;font-weight:700;font-size:.85rem;margin:0 0 14px}
 .wc .eq h2,.eq h2{font-size:clamp(2.2rem,4.8vw,3.9rem);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:0;color:#0B2138}
 .eq-ln{display:block;overflow:hidden;padding-bottom:.12em}
@@ -267,27 +274,31 @@ const CSS = `
 .eq-eyebrow.eq-rise.in,.eq-sub.eq-rise.in{transform:none}
 .eq-sub{font-size:1.12rem;color:#4A5D73;max-width:620px;margin:14px auto 0}
 /* marquee rows */
-.eq-row{overflow:hidden;padding:24px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.eq-deck{position:relative}
+.eq-models{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.eq-deck[data-rendered] .eq-art{animation:none}
+.eq-deck[data-rendered] .eq-plate,.eq-deck[data-rendered] .eq-ill{visibility:hidden}
+.eq-row{overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .eq-mq{display:flex;width:max-content;animation:eqMq linear infinite}
 .eq-mq.rev{animation-name:eqMqr}
 .eq-row:hover .eq-mq,.eq-row:active .eq-mq{animation-play-state:paused}
-.eq-set{display:flex;gap:26px;padding-right:26px}
+.eq-set{display:flex;gap:14px;padding-right:14px}
 @keyframes eqMq{to{transform:translateX(-50%)}}
 @keyframes eqMqr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 /* tile */
-.eq-tile{width:250px;flex:0 0 auto;perspective:900px}
-.eq-tin{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;height:100%;min-height:262px;border-radius:30px;padding:26px 18px 24px;text-align:center;background:linear-gradient(160deg,#fff,#F4F7F5);border:1px solid rgba(11,33,56,.08);box-shadow:0 18px 40px rgba(11,33,56,.07),inset 0 1px 0 #fff;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .4s,border-color .4s;overflow:hidden}
+.eq-tile{width:188px;flex:0 0 auto;perspective:900px}
+.eq-tin{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;height:100%;min-height:178px;border-radius:20px;padding:12px 12px 14px;text-align:center;background:linear-gradient(160deg,#fff,#F4F7F5);border:1px solid rgba(11,33,56,.08);box-shadow:0 18px 40px rgba(11,33,56,.07),inset 0 1px 0 #fff;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .4s,border-color .4s;overflow:hidden}
 .eq-tin:hover{border-color:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:0 30px 60px color-mix(in srgb,var(--c) 24%,transparent),inset 0 1px 0 #fff}
-.eq-art{position:relative;width:112px;height:112px;margin:0 auto 16px;transform-style:preserve-3d;animation:eqBob 5s ease-in-out infinite}
+.eq-art{position:relative;width:82px;height:82px;margin:0 auto 6px;transform-style:preserve-3d;animation:eqBob 5s ease-in-out infinite}
 @keyframes eqBob{50%{transform:translateY(-8px)}}
 .eq-plate{position:absolute;inset:10px;border-radius:30px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 16px 28px color-mix(in srgb,var(--c) 36%,transparent),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18);transform:translateZ(0) rotate(-6deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .eq-plate::after{content:"";position:absolute;left:8%;top:6%;width:84%;height:42%;border-radius:22px 22px 60% 60%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
-.eq-ill{position:absolute;left:-2px;top:-4px;width:116px;height:116px;transform:translateZ(46px);filter:drop-shadow(0 12px 10px rgba(11,33,56,.26));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.eq-ill{position:absolute;left:-2px;top:-4px;width:100%;height:100%;transform:translateZ(46px);filter:drop-shadow(0 12px 10px rgba(11,33,56,.26));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .eq-tin:hover .eq-ill{transform:translateZ(80px) scale(1.12) rotate(-5deg)}
 .eq-tin:hover .eq-plate{transform:translateZ(0) rotate(4deg) scale(1.05)}
 .eq-floor{position:absolute;left:18px;right:18px;bottom:-10px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,33,56,.28),transparent);transform:translateZ(-10px)}
-.eq-tile h3{font-size:1.1rem;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;transform:translateZ(24px);color:#0B2138}
-.eq-tile p{margin:0;font-size:.9rem;color:#4A5D73;transform:translateZ(14px)}
+.eq-tile h3{font-size:.96rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;transform:translateZ(24px);color:#0B2138}
+.eq-tile p{margin:0;font-size:.81rem;color:#4A5D73;transform:translateZ(14px)}
 .eq-shine{position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx) var(--my),rgba(255,255,255,.75),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
 .eq-tin:hover .eq-shine{opacity:1}
 /* groups */
@@ -300,8 +311,8 @@ const CSS = `
 .eq-grp h3{font-size:1.18rem;font-weight:800;margin:4px 0 8px;letter-spacing:-.01em;color:#0B2138}
 .eq-grp p{margin:0;color:#4A5D73;font-size:.95rem}
 @media(max-width:700px){
- .eq{padding:70px 0 60px}.eq-tile{width:210px}.eq-tin{min-height:240px;padding:22px 14px 20px}.eq-art{width:100px;height:100px}.eq-ill{width:104px;height:104px}
- .eq-groups{grid-template-columns:1fr}.eq-set{gap:18px;padding-right:18px}.eq-head{margin-bottom:36px}
+ .eq{padding:70px 0 60px}.eq-tile{width:152px}.eq-tin{min-height:160px;padding:10px}.eq-art{width:68px;height:68px}
+ .eq-groups{grid-template-columns:1fr}.eq-set{gap:10px;padding-right:10px}.eq-head{margin-bottom:36px}
 }
 @media(hover:none){.eq-shine{display:none}.eq-tin{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.eq *{animation:none!important;transition:none!important}.eq-row{overflow-x:auto}.eq-rise,.eq-grp{opacity:1;transform:none}}

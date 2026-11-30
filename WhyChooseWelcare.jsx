@@ -1,3 +1,4 @@
+import AnatomyModel from "./AnatomyModel.jsx";
 import { useState, useEffect, useRef } from "react";
 
 const CARDS = [
@@ -68,15 +69,8 @@ function Card({ s, i }) {
 
 export default function WhyChooseWelcare() {
   const [ref, on] = useIn();
-  const [sy, setSy] = useState(0);
-  const sec = useRef(null);
-  useEffect(() => {
-    const f = () => { const r = sec.current?.getBoundingClientRect(); if (r) setSy(r.top); };
-    f(); window.addEventListener("scroll", f, { passive: true });
-    return () => window.removeEventListener("scroll", f);
-  }, []);
   return (
-    <section id="why-us" className="why" ref={sec}>
+    <section id="why-us" className="why">
       <style>{CSS}</style>
       <div className="wrap">
         <div className="left" ref={ref}>
@@ -93,20 +87,7 @@ export default function WhyChooseWelcare() {
             <span>5.0 {"\u2605"} Google Rated</span><span>23 Modalities</span>
           </div>
 
-          <div className="kstage" style={{ transform: `translateY(${Math.max(Math.min(sy * 0.06, 30), -30)}px)` }}>
-            <div className="knee">
-              <i className="halo" />
-              <div className="femur" />
-              <i className="cond c1" /><i className="cond c2" />
-              <i className="lig" />
-              <div className="shin"><div className="tibia" /></div>
-              <i className="patella" />
-            </div>
-            <i className="floor" />
-            <span className="kt k1">Joint alignment</span>
-            <span className="kt k2">Posture</span>
-            <span className="kt k3">Movement patterns</span>
-          </div>
+          <AnatomyModel kind="knee" />
         </div>
         <div className="right">
           {CARDS.map((s, i) => <Card key={s.n} s={s} i={i} />)}
@@ -133,26 +114,7 @@ const CSS = `
 .why .pills{display:flex;gap:12px;flex-wrap:wrap}
 .why .pills span{border:1px solid rgba(12,77,162,.24);background:#FFFFFF;color:#0B2138;font-weight:700;padding:12px 20px;border-radius:99px;box-shadow:0 6px 18px rgba(11,33,56,.06);transition:.3s}
 .why .pills span:hover{background:#EEF4FC;border-color:#0C4DA2;transform:translateY(-3px)}
-/* knee */
-.why .kstage{position:relative;height:460px;margin-top:10px;perspective:1100px;display:grid;place-items:center}
-.why .knee{position:relative;width:200px;height:400px;transform-style:preserve-3d;animation:whyKsw 10s ease-in-out infinite}
-@keyframes whyKsw{0%,100%{transform:rotateX(6deg) rotateY(-42deg)}50%{transform:rotateX(6deg) rotateY(42deg)}}
-.why .knee>*{position:absolute;display:block}
-.why .femur{left:65px;top:0;width:70px;height:190px;border-radius:35px 35px 18px 18px;background:linear-gradient(90deg,#c5bdb0,#f5f0e6 45%,#b4ac9c);box-shadow:inset 0 -14px 20px rgba(0,0,0,.14)}
-.why .cond{width:56px;height:56px;border-radius:50%;top:160px;background:radial-gradient(circle at 35% 30%,#fff,#eae4d6 50%,#aca392);transform:translateZ(6px)}
-.why .c1{left:46px}.why .c2{left:98px}
-.why .lig{left:90px;top:196px;width:20px;height:46px;border-radius:8px;background:linear-gradient(var(--teal),#007636);box-shadow:0 0 20px rgba(0,158,73,.45);transform:translateZ(10px)}
-.why .shin{left:0;top:208px;width:200px;height:200px;transform-origin:100px 14px;animation:whyKflex 5s ease-in-out infinite}
-@keyframes whyKflex{0%,100%{transform:rotateZ(0)}50%{transform:rotateZ(-46deg)}}
-.why .tibia{position:absolute;left:68px;top:0;width:64px;height:190px;border-radius:18px 18px 32px 32px;background:linear-gradient(90deg,#bbb2a2,#f2ece0 45%,#aaa191)}
-.why .patella{left:72px;top:170px;width:56px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bbf7d0,var(--teal) 60%,#00662e);box-shadow:0 0 28px rgba(0,158,73,.45);transform:translateZ(50px);animation:whyPulsep 3s ease-in-out infinite}
-@keyframes whyPulsep{50%{box-shadow:0 0 42px rgba(0,158,73,.72);filter:brightness(1.08)}}
-.why .halo{left:-60px;top:140px;width:320px;height:320px;border-radius:50%;border:2px solid rgba(0,158,73,.36);box-shadow:0 0 28px rgba(0,158,73,.2),inset 0 0 28px rgba(0,158,73,.12);animation:whyHalo 9s linear infinite}
-@keyframes whyHalo{from{transform:rotateX(76deg) rotateZ(0)}to{transform:rotateX(76deg) rotateZ(360deg)}}
-.why .floor{position:absolute;bottom:6px;width:300px;height:50px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,158,73,.28),transparent);animation:whyPulsep 4s infinite}
-.why .kt{position:absolute;background:rgba(255,255,255,.92);border:1px solid rgba(11,33,56,.12);color:#0B2138;box-shadow:0 8px 20px rgba(11,33,56,.08);backdrop-filter:blur(6px);padding:7px 15px;border-radius:99px;font-size:.82rem;font-weight:600;animation:whyBob 4.5s ease-in-out infinite}
-.why .k1{top:14%;left:2%}.why .k2{top:46%;right:0;animation-delay:1s}.why .k3{bottom:16%;left:0;animation-delay:2s}
-@keyframes whyBob{50%{transform:translateY(-12px)}}
+.why .anatomy{margin-top:20px}
 /* cards */
 .why .right{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .why .cw{opacity:0;transform:perspective(900px) rotateX(36deg) translateY(70px);transform-origin:50% 100%;transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -185,7 +147,7 @@ const CSS = `
 .why .coreb{left:42px;top:42px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--c) 55%,transparent 78%);box-shadow:0 0 44px var(--c)}
 .why .tile{left:43px;top:26px;width:34px;height:60px;border:2px solid;border-radius:8px;background:rgba(255,255,255,.07);box-shadow:0 0 14px rgba(178,141,255,.35)}
 .why .starl{left:0;top:0;width:120px;height:120px;background:linear-gradient(135deg,#fff3c9,var(--c) 55%,#a06d10);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 14px var(--c))}
-@media(max-width:980px){.why .wrap{grid-template-columns:1fr}.why .kstage{height:400px;transform:none!important}}
+@media(max-width:980px){.why .wrap{grid-template-columns:1fr}}
 @media(max-width:560px){.why .right{grid-template-columns:1fr}.why{padding:70px 5vw}}
 @media(prefers-reduced-motion:reduce){.why *{animation:none!important;transition:none!important}.why .cw,.why .rise{opacity:1;transform:none}}
 `;

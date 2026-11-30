@@ -9,6 +9,7 @@ import CareProcess from "./CareProcess.jsx";
 import PatientTestimonials from "./PatientTestimonials.jsx";
 import VisitBooking from "./VisitBooking.jsx";
 import WelcareChatAssistant from "./WelcareChatAssistant.jsx";
+import ScrollHero from "./ScrollHero.jsx";
 import clinicLogo from "./welcare-logo.png";
 
 const PHONE = "09633336625";
@@ -17,13 +18,6 @@ const SITE = "https://welcarephysiotherapyclinic.com/";
 const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnummal+Rd+Kottacherry+Kanhangad";
 const GOOGLE_REVIEWS = "https://www.google.com/search?q=Welcare+Physiotherapy+clinic+Kanhangad+reviews";
 const ADDRESS = "Kunnummal Rd, Kottacherry, Puthiyavalapu, Kanhangad, Keralam 671315";
-
-const heroFrameUrls = import.meta.glob("./images/hero/frame_*.jpg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const HERO_FRAMES = Object.keys(heroFrameUrls).sort().map((path) => heroFrameUrls[path]);
 
 const GROUPS = [
   {
@@ -366,105 +360,6 @@ function ServiceIcon({ kind }) {
       <path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
       <path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
     </svg>
-  );
-}
-
-function HeroBackground({ heroRef, heroContentRef }) {
-  const imageRef = useRef(null);
-
-  useEffect(() => {
-    const image = imageRef.current;
-    const hero = heroRef.current;
-    const content = heroContentRef.current;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const lastFrame = HERO_FRAMES.length - 1;
-    const frameCache = new Map();
-    const failed = new Set();
-    let active = true;
-    let pending = 0;
-    let target = 0;
-    let direction = 1;
-    let displayed = 0;
-    let raf = 0;
-
-    // Decode the current frame first and keep a few nearby frames warm for scrubbing.
-    function loadFrames() {
-      if (!active || motion.matches) return;
-      const candidates = [target, target + direction, target + 2 * direction, target - direction];
-      for (const index of candidates) {
-        if (pending >= 3) break;
-        if (index <= 0 || index > lastFrame || frameCache.has(index) || failed.has(index)) continue;
-        const frame = new Image();
-        frame.src = HERO_FRAMES[index];
-        frameCache.set(index, frame);
-        pending++;
-        frame.decode().then(() => {
-          if (!active || motion.matches) return;
-          if (Math.abs(index - target) < Math.abs(displayed - target)) {
-            image.src = frame.src;
-            displayed = index;
-          }
-        }).catch(() => {
-          failed.add(index);
-        }).finally(() => {
-          pending--;
-          loadFrames();
-        });
-      }
-    }
-
-    function update() {
-      raf = 0;
-      if (motion.matches) {
-        image.src = HERO_FRAMES[0];
-        displayed = target = 0;
-        content.style.transform = "";
-        content.style.opacity = "";
-        frameCache.clear();
-        return;
-      }
-      const rect = hero.getBoundingClientRect();
-      const travel = Math.max(rect.height - image.clientHeight, 1);
-      const progress = Math.min(1, Math.max(0, -rect.top / travel));
-      const next = Math.round(progress * lastFrame);
-      const lift = Math.max(0, (progress - 0.55) / 0.45);
-      content.style.transform = `translate3d(0, ${-lift * 28}px, 0)`;
-      content.style.opacity = String(1 - lift * 0.72);
-      if (next !== target) direction = Math.sign(next - target);
-      target = next;
-      for (const index of frameCache.keys()) {
-        if (Math.abs(index - target) > 4) frameCache.delete(index);
-      }
-      const cached = frameCache.get(target);
-      if (target !== displayed && (target === 0 || cached?.naturalWidth)) {
-        image.src = HERO_FRAMES[target];
-        displayed = target;
-      }
-      if (rect.bottom > 0) loadFrames();
-    }
-
-    function scheduleUpdate() {
-      if (!raf) raf = requestAnimationFrame(update);
-    }
-
-    update();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    motion.addEventListener("change", scheduleUpdate);
-    return () => {
-      active = false;
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      motion.removeEventListener("change", scheduleUpdate);
-    };
-  }, [heroRef, heroContentRef]);
-
-  return (
-    <div className="hero-media" aria-hidden="true">
-      <img ref={imageRef} src={HERO_FRAMES[0]} alt="" className="hero-poster" />
-      <div className="hero-overlay" />
-    </div>
   );
 }
 
@@ -1511,10 +1406,7 @@ export default function WelcareClinic() {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const heroRef = useRef(null);
-  const heroContentRef = useRef(null);
   const barRef = useRef(null);
-  const stageRef = useRef(null);
   const processRef = useRef(null);
   const processBarRef = useRef(null);
 
@@ -1559,18 +1451,6 @@ export default function WelcareClinic() {
       if (currentNav !== lastNav) {
         lastNav = currentNav;
         setActiveNav(currentNav);
-      }
-
-      // Hero right-edge anatomical stage indicator
-      if (heroRef.current && stageRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        const scrollable = Math.max(rect.height - window.innerHeight, 1);
-        const raw = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-        const stageIdx = raw < 0.34 ? 0 : raw < 0.7 ? 1 : 2;
-        const labels = ["01 · Cervical Spine", "02 · Brachial Plexus", "03 · Thoracic Alignment"];
-        if (stageRef.current.textContent !== labels[stageIdx]) {
-          stageRef.current.textContent = labels[stageIdx];
-        }
       }
 
       if (processRef.current) {
@@ -1661,30 +1541,7 @@ export default function WelcareClinic() {
         </button>
       </header>
 
-      {/* 1. EDITORIAL HERO SECTION (Clean Scroll-Driven VEDIO Showcase, No Buttons, No 3D Overlay) */}
-      <section id="top" className="hero" ref={heroRef}>
-        <div className="hero-sticky">
-          <HeroBackground heroRef={heroRef} heroContentRef={heroContentRef} />
-
-          <div className="container hero-inner">
-            <div className="hero-content" ref={heroContentRef}>
-              <p className="hero-eyebrow">WELCARE PHYSIOTHERAPY · KANHANGAD</p>
-
-              <h1>
-                Move without <em className="serif-accent">pain.</em>
-              </h1>
-
-              <p className="hero-lead">
-                Evidence-based spine, joint & recovery care.
-              </p>
-
-              <p className="hero-meta">
-                Open today until 6 PM · 5.0 ★ from 110 Google reviews
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ScrollHero />
 
       {/* CLINICAL SPECIALTY STRIP */}
       <div className="ticker" aria-hidden="true">
@@ -1864,7 +1721,7 @@ export default function WelcareClinic() {
 
       <WelcareChatAssistant
         onBookService={(preset) => {
-          setForm((prev) => ({ ...prev, service: preset }));
+          if (preset) setForm((prev) => ({ ...prev, service: preset }));
           go("visit");
         }}
       />
@@ -2260,7 +2117,8 @@ const CSS = `
 /* 1. EDITORIAL HERO */
 .hero {
   position: relative;
-  height: 205vh;
+  height: 300vh;
+  height: 300svh;
   background: var(--obsidian);
   color: var(--white);
 }
@@ -2268,7 +2126,7 @@ const CSS = `
   position: sticky;
   top: 0;
   height: 100vh;
-  min-height: 600px;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2279,7 +2137,7 @@ const CSS = `
   inset: 0;
   z-index: 0;
 }
-.hero-poster {
+.hero-video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2303,12 +2161,22 @@ const CSS = `
 }
 .hero-content {
   max-width: 540px;
-  will-change: transform, opacity;
-  animation: heroEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-@keyframes heroEnter {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
-  to { opacity: 1; transform: none; }
+.hero-copy-stack {
+  display: grid;
+}
+.hero-copy-stack > span {
+  grid-area: 1 / 1;
+  align-self: end;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.hero-lead > span {
+  align-self: start;
+}
+.hero-copy-stack > [aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(0.25em);
+  pointer-events: none;
 }
 .hero-eyebrow {
   font-size: 0.76rem;
@@ -3785,7 +3653,6 @@ const CSS = `
 
 @media (max-width: 780px) {
   .services-bento > div { grid-column: span 12 !important; }
-  .hero { height: 155vh; }
   .hero-overlay {
     background:
       linear-gradient(to bottom, rgba(9, 20, 26, 0.72) 0%, rgba(9, 20, 26, 0.84) 65%, rgba(9, 20, 26, 0.94) 100%);
