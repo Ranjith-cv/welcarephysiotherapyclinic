@@ -1,0 +1,31 @@
+.patient-reviews { scroll-margin-top: 90px; overflow: clip; background: radial-gradient(ellipse at 76% 72%,#295b51 0,transparent 54%),#103e36; color: #fbf9ef; }
+.review-layout { max-width: 1180px; margin: 0 auto; padding: clamp(56px,7vw,100px) clamp(24px,5vw,74px); display: grid; grid-template-columns: minmax(210px,.68fr) minmax(0,1.32fr); gap: clamp(32px,5vw,76px); align-items: center; }
+.wc #reviews-heading { color: #fbf9ef; font-size: clamp(2.65rem,5.6vw,5.1rem); letter-spacing: -.055em; line-height: 1.03; }
+#reviews-heading em { display: block; font: italic 1.09em/.99 'Instrument Serif',Georgia,serif; color: #b4dcca; letter-spacing: -.035em; }
+.review-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; }
+.review-rating strong { font-size: 1.28rem; color: #fff9e3; }
+.review-rating strong span { color: #edc870; }
+.review-rating a { color: #d4e9dc; font-size: .88rem; text-underline-offset: 4px; }
+.review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 34px; }
+.review-controls button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: 24px; border: 1px solid #91b8a7; background: transparent; color: #f9fff6; cursor: pointer; font: 600 1.1rem/1 Inter,sans-serif; }
+.review-controls .review-play { font-size: .78rem; padding-inline: 12px; }
+.review-controls button:hover,.review-controls button:focus-visible { background: #285c4f; }
+.review-controls :focus-visible,.review-rating :focus-visible { outline: 2px solid #f4d686; outline-offset: 3px; }
+.review-count { font: 550 .8rem/1 Inter,sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.review-stage { display: grid; min-width: 0; perspective: 1050px; isolation: isolate; touch-action: pan-y pinch-zoom; }
+.review-paper { grid-area: 1/1; position: relative; min-width: 0; margin: 0; border-radius: 18px; padding: clamp(24px,3.6vw,46px); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg,#fffef9,#f4f0e4); color: #193d33; border: 1px solid #dedacc; box-shadow: 0 14px 35px #06241e35; backface-visibility: hidden; }
+.review-paper[aria-hidden="true"] { visibility: hidden; pointer-events: none; user-select: none; }
+.review-mark { color: #62927f; height: .54em; font: 5.1rem/.96 Georgia,serif; margin-bottom: 12px; }
+.review-paper blockquote { margin: 0; font: 400 clamp(1.18rem,1.65vw,1.55rem)/1.46 Georgia,serif; overflow-wrap: anywhere; }
+.review-paper blockquote.review-long { font-size: clamp(1rem,1.32vw,1.2rem); line-height: 1.53; }
+.review-paper figcaption { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #d8dfd4; font-weight: 650; color: #244b3e; }
+.review-initial { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #dce9dd; font-size: .85rem; }
+@media(max-width:760px) {
+  .review-layout { grid-template-columns: minmax(0,1fr); gap: 26px; padding: 48px clamp(20px,6vw,46px); }
+  #reviews-heading em { display: inline; }
+  .review-controls { margin-top: 16px; }
+  .review-rating { margin-top: 10px; }
+  .review-paper { padding: 22px 20px; }
+  .review-paper blockquote { font-size: 1.13rem; }
+  .review-paper blockquote.review-long { font-size: 1rem; }
+}

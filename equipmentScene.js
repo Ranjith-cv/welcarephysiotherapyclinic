@@ -114,6 +114,9 @@ export function mount(host) {
   camera.position.set(2,1.4,5);camera.lookAt(0,0,0);
   renderer.domElement.className="eq-models";
   renderer.domElement.setAttribute("aria-hidden","true");
+  const gl = renderer.getContext();
+  const showPosters = () => host.removeAttribute("data-rendered");
+  renderer.domElement.addEventListener("webglcontextlost", showPosters);
   renderer.autoClear=false;
   host.appendChild(renderer.domElement);
   function resize(){renderer.setSize(host.clientWidth,host.clientHeight,false);}
@@ -121,6 +124,7 @@ export function mount(host) {
   return {
     resize,
     draw(time) {
+      if (gl.isContextLost()) return;
       const bounds=host.getBoundingClientRect();
       renderer.setScissorTest(false);
       renderer.clear();
@@ -140,6 +144,10 @@ export function mount(host) {
       }
       host.dataset.rendered="true";
     },
-    dispose(){host.removeAttribute("data-rendered");dispose();},
+    dispose(){
+      renderer.domElement.removeEventListener("webglcontextlost", showPosters);
+      showPosters();
+      dispose();
+    },
   };
 }

@@ -20,6 +20,10 @@ export async function mount(host, kind, invalidate) {
     shin.attach(model.getObjectByName("right_fibula"));
   }
   host.appendChild(renderer.domElement);
+  const gl = renderer.getContext();
+  function showFallback() { host.removeAttribute("data-rendered"); }
+  renderer.domElement.addEventListener("webglcontextlost", showFallback);
+  renderer.domElement.addEventListener("webglcontextrestored", invalidate);
   let yaw = knee ? -.72 : 2.55;
   let targetYaw = yaw;
   let pointer = null, lastX = 0;
@@ -59,6 +63,7 @@ export async function mount(host, kind, invalidate) {
   return {
     resize,
     draw(time, still) {
+      if (gl.isContextLost()) return;
       yaw = still ? targetYaw : THREE.MathUtils.lerp(yaw, targetYaw, .16);
       model.rotation.y = yaw + (still ? 0 : .26 * Math.sin(time * .4));
       if (knee) {
@@ -71,6 +76,8 @@ export async function mount(host, kind, invalidate) {
       host.dataset.rendered = "true";
     },
     dispose() {
+      renderer.domElement.removeEventListener("webglcontextlost", showFallback);
+      renderer.domElement.removeEventListener("webglcontextrestored", invalidate);
       host.removeEventListener("pointerdown", down);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("lostpointercapture", up);
