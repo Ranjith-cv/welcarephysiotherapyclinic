@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 
 // Import and draw a scene only when its host is visible. A static poster remains on failure.
-export function useVisibleScene(ref, load, kind) {
+export function useVisibleScene(ref, load, kind, enabled = true, onUnavailable) {
   useEffect(() => {
+    if (!enabled) return;
     const host = ref.current;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let scene, loading, visible = false, disposed = false, frame = 0, time = 0, previous = 0;
@@ -29,7 +30,11 @@ export function useVisibleScene(ref, load, kind) {
         loading = load().then(module => disposed ? null : module.mount(host, kind, invalidate)).then(result => {
           if (disposed) result?.dispose();
           else { scene = result; invalidate(); }
-        }).catch(() => { host.removeAttribute("data-rendered"); });
+        }).catch(() => {
+          if (disposed) return;
+          host.removeAttribute("data-rendered");
+          onUnavailable?.();
+        });
       }
       invalidate();
     }
@@ -50,5 +55,5 @@ export function useVisibleScene(ref, load, kind) {
       motion.removeEventListener("change", refresh);
       scene?.dispose();
     };
-  }, [ref, load, kind]);
+  }, [ref, load, kind, enabled, onUnavailable]);
 }

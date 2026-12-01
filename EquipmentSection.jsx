@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
-import { useVisibleScene } from "./useVisibleScene.js";
-const loadModels = () => import("./equipmentScene.js");
-
 const posters = import.meta.glob("./images/equipment/*.webp", { eager: true, query: "?url", import: "default" });
+const animations = import.meta.glob("./images/equipment/motion/*.webp", { eager: true, query: "?url", import: "default" });
 
 const ITEMS = [
   { k: "ultrasound", c: "#009E49", t: "Therapeutic Ultrasound", s: "Deep tissue inflammation relief" },
@@ -71,7 +69,10 @@ function Tile({ it }) {
     <div className="eq-tile" style={{ "--c": it.c }}>
       <div className="eq-tin" ref={ref} onPointerMove={move} onPointerLeave={leave}>
         <div className="eq-art" data-device={it.k} aria-hidden="true">
-          <img className="eq-poster" src={posters[`./images/equipment/${it.k}.webp`]} alt="" width="196" height="196" />
+          <picture>
+            <source media="(prefers-reduced-motion: no-preference)" srcSet={animations[`./images/equipment/motion/${it.k}.webp`]} />
+            <img className="eq-poster" src={posters[`./images/equipment/${it.k}.webp`]} alt="" width="164" height="164" loading="lazy" />
+          </picture>
           <i className="eq-floor" />
         </div>
         <h3>{it.t}</h3>
@@ -102,8 +103,6 @@ function Row({ items, rev, dur }) {
 export default function EquipmentSection() {
   const [ref, on] = useIn();
   const [gref, gon] = useIn(0.08);
-  const deck = useRef(null);
-  useVisibleScene(deck, loadModels);
   return (
     <section id="equipment" className="eq">
       <style>{CSS}</style>
@@ -121,7 +120,7 @@ export default function EquipmentSection() {
         </p>
       </div>
 
-      <div ref={deck} className="eq-deck">
+      <div className="eq-deck">
         <Row items={ROW1} dur="60s" />
         <Row items={ROW2} rev dur="68s" />
       </div>
@@ -159,8 +158,7 @@ const CSS = `
 .eq-sub{font-size:1.12rem;color:#4A5D73;max-width:620px;margin:14px auto 0}
 /* marquee rows */
 .eq-deck{position:relative}
-.eq-models{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.eq-deck[data-rendered] .eq-poster{visibility:hidden}
+.eq-art picture{display:block;width:100%;height:100%}
 .eq-poster{width:100%;height:100%;object-fit:contain;display:block}
 .eq-row{overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .eq-mq{display:flex;width:max-content;animation:eqMq linear infinite}

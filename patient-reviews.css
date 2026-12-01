@@ -1,31 +1,37 @@
-.patient-reviews { scroll-margin-top: 90px; overflow: clip; background: radial-gradient(ellipse at 76% 72%,#295b51 0,transparent 54%),#103e36; color: #fbf9ef; }
-.review-layout { max-width: 1180px; margin: 0 auto; padding: clamp(56px,7vw,100px) clamp(24px,5vw,74px); display: grid; grid-template-columns: minmax(210px,.68fr) minmax(0,1.32fr); gap: clamp(32px,5vw,76px); align-items: center; }
-.wc #reviews-heading { color: #fbf9ef; font-size: clamp(2.65rem,5.6vw,5.1rem); letter-spacing: -.055em; line-height: 1.03; }
-#reviews-heading em { display: block; font: italic 1.09em/.99 'Instrument Serif',Georgia,serif; color: #b4dcca; letter-spacing: -.035em; }
-.review-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; }
-.review-rating strong { font-size: 1.28rem; color: #fff9e3; }
-.review-rating strong span { color: #edc870; }
-.review-rating a { color: #d4e9dc; font-size: .88rem; text-underline-offset: 4px; }
-.review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 34px; }
-.review-controls button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: 24px; border: 1px solid #91b8a7; background: transparent; color: #f9fff6; cursor: pointer; font: 600 1.1rem/1 Inter,sans-serif; }
-.review-controls .review-play { font-size: .78rem; padding-inline: 12px; }
-.review-controls button:hover,.review-controls button:focus-visible { background: #285c4f; }
-.review-controls :focus-visible,.review-rating :focus-visible { outline: 2px solid #f4d686; outline-offset: 3px; }
-.review-count { font: 550 .8rem/1 Inter,sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-.review-stage { display: grid; min-width: 0; perspective: 1050px; isolation: isolate; touch-action: pan-y pinch-zoom; }
-.review-paper { grid-area: 1/1; position: relative; min-width: 0; margin: 0; border-radius: 18px; padding: clamp(24px,3.6vw,46px); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(145deg,#fffef9,#f4f0e4); color: #193d33; border: 1px solid #dedacc; box-shadow: 0 14px 35px #06241e35; backface-visibility: hidden; }
-.review-paper[aria-hidden="true"] { visibility: hidden; pointer-events: none; user-select: none; }
-.review-mark { color: #62927f; height: .54em; font: 5.1rem/.96 Georgia,serif; margin-bottom: 12px; }
-.review-paper blockquote { margin: 0; font: 400 clamp(1.18rem,1.65vw,1.55rem)/1.46 Georgia,serif; overflow-wrap: anywhere; }
-.review-paper blockquote.review-long { font-size: clamp(1rem,1.32vw,1.2rem); line-height: 1.53; }
-.review-paper figcaption { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #d8dfd4; font-weight: 650; color: #244b3e; }
-.review-initial { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #dce9dd; font-size: .85rem; }
-@media(max-width:760px) {
-  .review-layout { grid-template-columns: minmax(0,1fr); gap: 26px; padding: 48px clamp(20px,6vw,46px); }
-  #reviews-heading em { display: inline; }
-  .review-controls { margin-top: 16px; }
-  .review-rating { margin-top: 10px; }
-  .review-paper { padding: 22px 20px; }
-  .review-paper blockquote { font-size: 1.13rem; }
-  .review-paper blockquote.review-long { font-size: 1rem; }
-}
+.patient-reviews { --review-teal:#157a6e; --review-gold:#b78223; padding:clamp(64px,7vw,100px) 0; overflow:clip; scroll-margin-top:90px; background:radial-gradient(ellipse 900px 420px at 50% 0%,#157a6e1a,transparent 70%),#f5f3ee; color:#10262e; font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+.review-heading { position:relative; text-align:center; padding:0 5vw; }
+.wc .review-heading p { color:var(--review-teal); text-transform:uppercase; letter-spacing:.16em; font-size:.82rem; font-weight:700; margin:0 0 12px; }
+.wc #reviews-heading { font-size:clamp(2.4rem,5.4vw,4.3rem); line-height:1.07; letter-spacing:-.04em; color:#10262e; }
+#reviews-heading em { font:italic 1.07em/1 'Instrument Serif',Georgia,serif; color:var(--review-teal); }
+.review-score { display:inline-flex; align-items:center; gap:12px; margin-top:22px; padding:8px 19px; border-radius:50px; border:1px solid #adc8be; background:linear-gradient(150deg,#fff,#f9f6ec); box-shadow:0 8px 24px #19362e12; color:inherit; text-decoration:none; text-align:left; }
+.review-score strong { font-size:2rem; line-height:1; color:var(--review-teal); }
+.review-score span { font-size:.8rem; }
+.review-score i { display:block; font-style:normal; color:var(--review-gold); letter-spacing:.12em; line-height:1.25; }
+.review-viewport { --review-gap:30px; margin-top:18px; padding:28px 0 44px; overflow-x:auto; scrollbar-width:thin; }
+.review-viewport.with-depth { overflow:clip; cursor:grab; touch-action:pan-y pinch-zoom; mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
+.review-viewport.with-depth:active { cursor:grabbing; }
+.review-track { display:flex; gap:var(--review-gap); align-items:stretch; }
+.with-depth .review-track { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+.review-slide { flex:0 0 auto; width:min(400px,80vw); }
+.with-depth .review-slide { grid-area:1/1; justify-self:center; user-select:none; }
+.review-tilt { height:100%; perspective:1000px; }
+.review-face { position:relative; display:flex; flex-direction:column; height:100%; min-height:330px; padding:25px 27px; border:1.5px solid color-mix(in srgb,var(--tone) 38%,white); border-radius:29px; overflow:hidden; background:radial-gradient(ellipse at 98% 0%,color-mix(in srgb,var(--tone) 13%,transparent),transparent 52%),linear-gradient(155deg,#fff,color-mix(in srgb,var(--tone) 7%,white)); box-shadow:0 16px 32px color-mix(in srgb,var(--tone) 14%,transparent),inset 0 1px 0 white; transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .24s ease-out; }
+.review-face::after { content:""; pointer-events:none; position:absolute; inset:0; opacity:0; background:radial-gradient(220px circle at var(--mx,50%) var(--my,35%),#ffffff70,transparent 65%); transition:opacity .24s; }
+@media(hover:hover) { .review-tilt:hover .review-face::after { opacity:1; } }
+.review-tag { align-self:flex-start; font-size:.75rem; font-weight:700; color:#334b47; border-radius:99px; padding:6px 12px; background:color-mix(in srgb,var(--tone) 11%,white); }
+.review-mark { position:absolute; right:19px; top:10px; font:6rem/1 'Instrument Serif',Georgia,serif; color:var(--tone); opacity:.22; }
+.review-face blockquote { margin:20px 0 12px; font:400 clamp(1rem,1.35vw,1.08rem)/1.52 Inter,sans-serif; color:#31444c; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:8; overflow:hidden; }
+.review-author { display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:14px; overflow-wrap:anywhere; }
+.review-author span { flex:none; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:white; font-size:1.1rem; font-weight:750; background:radial-gradient(circle at 30% 28%,color-mix(in srgb,var(--tone) 45%,white),var(--tone) 64%,color-mix(in srgb,var(--tone) 65%,black)); box-shadow:0 5px 12px color-mix(in srgb,var(--tone) 28%,transparent); }
+.review-more { align-self:flex-start; min-height:44px; padding:0; background:none; border:none; text-decoration:underline; text-underline-offset:3px; color:#176355; font:600 .86rem Inter,sans-serif; cursor:pointer; }
+.review-controls { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px; padding:0 5vw; }
+.review-controls button,.review-dialog button { display:inline-grid; place-items:center; min-width:46px; min-height:46px; padding:0 12px; border:1px solid #8bb6a8; border-radius:30px; background:white; color:#185f53; cursor:pointer; font:600 1.55rem/1 Inter,sans-serif; }
+.review-controls a { color:#125e52; font-size:.9rem; font-weight:700; text-underline-offset:4px; }
+.review-controls .review-play,.review-dialog button { font-size:.85rem; }
+.review-index { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.patient-reviews :focus-visible { outline:2px solid #157a6e; outline-offset:2px; }
+.review-dialog { box-sizing:border-box; width:min(520px,calc(100vw - 30px)); max-height:80dvh; overflow-y:auto; padding:clamp(22px,4vw,36px); border:1px solid #9db7aa; border-radius:22px; color:#183c32; background:#fffefa; }
+.review-dialog::backdrop { background:#132f2b88; }
+.review-dialog blockquote { margin:16px 0 20px; font:1.08rem/1.65 Georgia,serif; }
+@media(max-width:600px) { .review-viewport { --review-gap:18px; padding-block:20px 30px; } .review-face { padding:20px; } .review-controls { gap:8px; } }
+@media(prefers-reduced-motion:reduce), (hover:none) { .review-face { transform:none; transition:none; } }

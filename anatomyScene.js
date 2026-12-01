@@ -65,9 +65,10 @@ export async function mount(host, kind, invalidate) {
     draw(time, still) {
       if (gl.isContextLost()) return;
       yaw = still ? targetYaw : THREE.MathUtils.lerp(yaw, targetYaw, .16);
-      model.rotation.y = yaw + (still ? 0 : .26 * Math.sin(time * .4));
+      const phase = time * Math.PI / 3;
+      model.rotation.y = yaw + (still ? 0 : (knee ? .23 : .55) * Math.sin(phase));
       if (knee) {
-        const bend = still ? .2 : .05 + .50 * (1 - Math.cos(time * 1.05));
+        const bend = still ? .05 : .05 + .50 * (1 - Math.cos(phase));
         shin.rotation.x = bend;
         patella.rotation.x = bend * .42;
         patella.position.y = -.26 * Math.sin(bend);

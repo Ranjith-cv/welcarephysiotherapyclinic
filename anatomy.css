@@ -1,13 +1,15 @@
 .anatomy { position: relative; width: 100%; min-width: 0; margin: 0; text-align: center; }
-.anatomy-stage { position: relative; width: 100%; height: clamp(310px, 39vw, 492px); cursor: grab; touch-action: pan-y; background: radial-gradient(ellipse at 50% 52%, #dae7dd 0%, transparent 65%); }
+.anatomy-stage { position: relative; width: 100%; height: clamp(310px, 39vw, 492px); touch-action: pan-y; background: radial-gradient(ellipse at 50% 52%, #dae7dd 0%, transparent 65%); }
+.anatomy-stage[data-rendered] { cursor: grab; }
 .anatomy-stage:active { cursor: grabbing; }
 .anatomy-stage:focus-visible { outline: 2px solid #008653; outline-offset: -3px; }
 .anatomy-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.anatomy-stage img { width: 100%; height: 100%; object-fit: contain; }
+.anatomy-stage picture { position: absolute; inset: 0; display: block; }
+.anatomy-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .anatomy-stage canvas { visibility: hidden; }
 .anatomy-stage[data-rendered] canvas { visibility: visible; }
 .anatomy-stage[data-rendered] picture { display: none; }
-.anatomy:not(:has([data-rendered])) figcaption span { display: none; }
+.anatomy figcaption button { min-height: 44px; padding: 0 9px; color: #165b48; background: transparent; border: 0; font: 600 .8rem/1.2 Inter,sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .anatomy figcaption { display: flex; justify-content: center; align-items: baseline; gap: .75rem; color: #183a34; }
 .anatomy figcaption span, .anatomy small { color: #53655f; font-size: .75rem; }
 .anatomy a { color: inherit; text-decoration: underline; }
