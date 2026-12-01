@@ -40,13 +40,20 @@ export default function WelcareChatAssistant({ onBookService }) {
     const panel = dialog.current;
     const view = window.visualViewport;
     function fit() {
-      panel.style.setProperty("--visible-height", (view?.height ?? innerHeight) + "px");
-      panel.style.setProperty("--keyboard-gap", Math.max(0, innerHeight - (view?.height ?? innerHeight) - (view?.offsetTop ?? 0)) + "px");
+      const visibleHeight = view?.height ?? innerHeight;
+      const keyboardGap = Math.max(0, innerHeight - visibleHeight - (view?.offsetTop ?? 0));
+      panel.style.setProperty("--visible-height", visibleHeight + "px");
+      panel.style.setProperty("--keyboard-gap", keyboardGap + "px");
     }
     fit();
+    window.addEventListener("resize", fit);
     view?.addEventListener("resize", fit);
     view?.addEventListener("scroll", fit);
-    return () => { view?.removeEventListener("resize", fit); view?.removeEventListener("scroll", fit); };
+    return () => {
+      window.removeEventListener("resize", fit);
+      view?.removeEventListener("resize", fit);
+      view?.removeEventListener("scroll", fit);
+    };
   }, [open]);
   useEffect(() => {
     if (open) feed.current.scrollTop = feed.current.scrollHeight;
@@ -74,8 +81,7 @@ export default function WelcareChatAssistant({ onBookService }) {
       <dialog id="clinic-chat-dialog" ref={dialog} className="chat-panel" aria-labelledby="clinic-chat-title" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) { const b = dialog.current.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close(); } }}>
         <header className="chat-head">
-          <span className="chat-head-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4v24M4 16h24"/><circle cx="16" cy="16" r="13"/></svg></span>
-          <div className="chat-head-copy"><h2 id="clinic-chat-title">Welcare assistant</h2><p><i aria-hidden="true" /> Reception · Mon–Sat</p></div>
+          <div className="chat-head-copy"><h2 id="clinic-chat-title">Welcare assistant</h2></div>
           <button type="button" className="chat-close" aria-label="Close clinic chat" onClick={close} autoFocus>×</button>
         </header>
         <div className="chat-feed" ref={feed}>
@@ -83,20 +89,29 @@ export default function WelcareChatAssistant({ onBookService }) {
             <div className="chat-welcome"><span>Welcome to Welcare</span><p>What can we help you with today?</p></div>
             <div className="chat-topics">{TOPICS.map(topic => <button type="button" key={topic} onClick={() => send(topic)}>{topic}</button>)}</div>
           </>}
-          <div role="log" aria-label="Clinic conversation" aria-relevant="additions">
+          {messages.length > 0 && <div role="log" aria-label="Clinic conversation" aria-relevant="additions">
             {messages.map((m,i) => <div key={i} className={'chat-message ' + m.role}>
               {m.role === "assistant" && <span className="chat-message-label">Welcare</span>}
               <p>{m.text}</p>
               {m.map && <a href={MAP} target="_blank" rel="noreferrer">Get directions ↗</a>}
               {(m.book || m.service) && <button type="button" onClick={() => book(m.service)}>Request appointment →</button>}
             </div>)}
-          </div>
+          </div>}
         </div>
         <form className="chat-compose" onSubmit={e => { e.preventDefault(); send(input); }}>
-          <input aria-label="Your message" placeholder="Write a message…" value={input} onChange={e => setInput(e.target.value)} maxLength={1600} />
-          <button type="submit" disabled={!input.trim()} aria-label="Send message"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none" aria-hidden="true"><path d="m5 12 7-7 7 7m-7-7v15"/></svg></button>
+          <input aria-label="Your message" placeholder="Write a message..." value={input} onChange={e => setInput(e.target.value)} maxLength={1600} />
+          <button type="submit" disabled={!input.trim()} aria-label="Send message"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
         </form>
-        <footer className="chat-contact"><a href={'tel:' + PHONE}>Call reception</a><a href="https://wa.me/919633336625" target="_blank" rel="noreferrer">WhatsApp clinic</a></footer>
+        <footer className="chat-contact">
+          <a href={'tel:' + PHONE}>
+            <svg className="chat-contact-phone" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24 11.36 11.36 0 0 0 3.58.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.58 1 1 0 0 1-.25 1.01l-2.2 2.2Z"/></svg>
+            <span>Call reception</span>
+          </a>
+          <a href="https://wa.me/919633336625" target="_blank" rel="noreferrer">
+            <svg className="chat-contact-wa" viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.79 13.5L3 21l4.65-1.22A9 9 0 1 0 12 3Z" stroke="#25D366" strokeWidth="1.9" strokeLinejoin="round"/><path d="M9.4 8.9c-.2-.45-.4-.46-.6-.47h-.5c-.18 0-.46.07-.7.33-.24.26-.92.9-.92 2.19s.94 2.54 1.07 2.72c.13.17 1.82 2.9 4.49 3.95 2.22.87 2.67.7 3.15.66.48-.05 1.56-.64 1.78-1.25.22-.62.22-1.14.15-1.25-.06-.11-.24-.18-.5-.31-.26-.13-1.56-.77-1.8-.86-.24-.09-.42-.13-.6.13-.17.26-.68.86-.83 1.03-.15.18-.31.2-.57.07-.26-.13-1.1-.41-2.1-1.3-.78-.7-1.3-1.55-1.45-1.82-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.18.04-.33-.02-.46-.07-.13-.59-1.44-.82-1.97Z" fill="#25D366"/></svg>
+            <span>WhatsApp clinic</span>
+          </a>
+        </footer>
       </dialog>
     </div>
   );

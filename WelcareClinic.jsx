@@ -1891,7 +1891,7 @@ const CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.45);
@@ -1907,16 +1907,16 @@ const CSS = `
 }
 .brand-logo-img {
   display: block;
-  height: 42px;
-  max-width: min(34vw, 220px);
+  height: 34px;
+  max-width: min(30vw, 180px);
   width: auto;
   object-fit: contain;
 }
 .footer-pill {
-  padding: 6px 14px;
+  padding: 5px 12px;
 }
 .footer-pill .brand-logo-img {
-  height: 42px;
+  height: 34px;
 }
 .brand small {
   font-weight: 500;
@@ -3700,9 +3700,9 @@ const CSS = `
   .hero-lead { margin-top: 12px; text-shadow: 0 2px 16px rgba(0, 0, 0, .82); }
   .hero-meta { margin-top: 12px; font-size: 0.82rem; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
   .brand small { display: none; }
-  .brand-pill { padding: 4px 10px; }
-  .brand-logo-img { height: 34px; max-width: min(48vw, 190px); }
-  .footer-pill .brand-logo-img { height: 36px; max-width: 220px; }
+  .brand-pill { padding: 3px 9px; }
+  .brand-logo-img { height: 28px; max-width: min(42vw, 155px); }
+  .footer-pill .brand-logo-img { height: 30px; max-width: 180px; }
   .footer { margin-top: 20px; padding: 44px 0 156px; }
   .footer-inner { gap: 22px; }
   .footer-links { gap: 12px 18px; white-space: normal; }
