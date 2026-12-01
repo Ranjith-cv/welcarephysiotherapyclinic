@@ -74,19 +74,21 @@ export default function WelcareChatAssistant({ onBookService }) {
       <dialog id="clinic-chat-dialog" ref={dialog} className="chat-panel" aria-labelledby="clinic-chat-title" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) { const b = dialog.current.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close(); } }}>
         <header className="chat-head">
-          <div><h2 id="clinic-chat-title">Welcare clinic chat</h2><p>Automated reception assistant</p></div>
+          <span className="chat-head-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4v24M4 16h24"/><circle cx="16" cy="16" r="13"/></svg></span>
+          <div className="chat-head-copy"><h2 id="clinic-chat-title">Welcare assistant</h2><p><i aria-hidden="true" /> Reception · Mon–Sat</p></div>
           <button type="button" className="chat-close" aria-label="Close clinic chat" onClick={close} autoFocus>×</button>
         </header>
         <div className="chat-feed" ref={feed}>
           {messages.length === 0 && <>
-            <p className="chat-welcome">How can we help?</p>
+            <div className="chat-welcome"><span>Welcome to Welcare</span><p>What can we help you with today?</p></div>
             <div className="chat-topics">{TOPICS.map(topic => <button type="button" key={topic} onClick={() => send(topic)}>{topic}</button>)}</div>
           </>}
           <div role="log" aria-label="Clinic conversation" aria-relevant="additions">
             {messages.map((m,i) => <div key={i} className={'chat-message ' + m.role}>
+              {m.role === "assistant" && <span className="chat-message-label">Welcare</span>}
               <p>{m.text}</p>
-              {m.map && <a href={MAP} target="_blank" rel="noreferrer">Get directions</a>}
-              {(m.book || m.service) && <button type="button" onClick={() => book(m.service)}>Request appointment</button>}
+              {m.map && <a href={MAP} target="_blank" rel="noreferrer">Get directions ↗</a>}
+              {(m.book || m.service) && <button type="button" onClick={() => book(m.service)}>Request appointment →</button>}
             </div>)}
           </div>
         </div>

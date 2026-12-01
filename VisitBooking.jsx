@@ -135,6 +135,16 @@ export default function VisitBooking({
   const updateForm = setForm || setLocalForm;
   const isSubmitted = typeof submitted === "boolean" ? submitted : localSubmitted;
   const updateSubmitted = setSubmitted || setLocalSubmitted;
+  const bookingMessage = [
+    "Hello Welcare Physiotherapy Clinic, I would like to request an appointment.",
+    `Name: ${activeForm.name?.trim() || ""}`,
+    `Phone: ${(activeForm.phone || "").replace(/\D/g, "")}`,
+    `Preferred day: ${activeForm.day || ""}`,
+    `Preferred time: ${activeForm.slot || ""}`,
+    `Service / condition: ${activeForm.service || ""}`,
+    activeForm.notes?.trim() ? `Notes: ${activeForm.notes.trim()}` : "",
+  ].filter(Boolean).join("\n");
+  const whatsappBookingUrl = `https://wa.me/919633336625?text=${encodeURIComponent(bookingMessage)}`;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -255,23 +265,13 @@ export default function VisitBooking({
               <div className="vb-success" role="status">
                 <div className="vb-success-badge">✓</div>
                 <h4>Request prepared for {activeForm.name}</h4>
-                <p>
-                  For immediate confirmation of your{" "}
-                  <strong>{activeForm.day}</strong> ({activeForm.slot}) slot for{" "}
-                  <strong>{activeForm.service}</strong>, please tap below to call
-                  the clinic desk directly or complete booking on our clinic portal.
-                </p>
+                <p>Your appointment details are ready in WhatsApp. Tap below and press Send to share your request with the clinic. The clinic will confirm availability.</p>
                 <div className="vb-success-actions">
+                  <a className="vb-btn-teal" href={whatsappBookingUrl} target="_blank" rel="noopener noreferrer">
+                    Send booking on WhatsApp ↗
+                  </a>
                   <a className="vb-btn-teal" href={`tel:${phone}`}>
                     Call {phoneTxt} now
-                  </a>
-                  <a
-                    className="vb-btn-outline"
-                    href={siteUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open Booking Portal ↗
                   </a>
                   <button
                     type="button"

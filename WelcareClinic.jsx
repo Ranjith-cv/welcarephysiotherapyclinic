@@ -1479,6 +1479,16 @@ export default function WelcareClinic() {
     e.preventDefault();
     const digits = form.phone.replace(/\D/g, "");
     if (!form.name.trim() || digits.length !== 10) return;
+    const message = [
+      "Hello Welcare Physiotherapy Clinic, I would like to request an appointment.",
+      `Name: ${form.name.trim()}`,
+      `Phone: ${digits}`,
+      `Preferred day: ${form.day}`,
+      `Preferred time: ${form.slot}`,
+      `Service / condition: ${form.service}`,
+      form.notes?.trim() ? `Notes: ${form.notes.trim()}` : "",
+    ].filter(Boolean).join("\n");
+    window.open(`https://wa.me/919633336625?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
