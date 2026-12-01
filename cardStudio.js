@@ -65,7 +65,7 @@ function createModel(kind) {
       }
       orbiters.push({track,phase:ringIndex*.7,speed:ringIndex%2?.42:-.58});
     });
-    animate=t=>{orbit.rotation.y=.18*Math.sin(t*.45);orbit.rotation.x=.08*Math.sin(t*.7);core.scale.setScalar(1+.045*Math.sin(t*2.3));core.rotation.y=t*.32;shell.scale.setScalar(1+.025*Math.sin(t*1.4));orbiters.forEach(o=>{if(o.track)o.track.rotation.z=o.phase+t*o.speed;});};
+    animate=t=>{orb.rotation.y=.18*Math.sin(t*.45);orb.rotation.x=.08*Math.sin(t*.7);core.scale.setScalar(1+.045*Math.sin(t*2.3));core.rotation.y=t*.32;shell.scale.setScalar(1+.025*Math.sin(t*1.4));orbiters.forEach(o=>{if(o.track)o.track.rotation.z=o.phase+t*o.speed;});};
   } else if(kind==="modalities" || kind==="dna") {
     const helix=new T.Group();root.add(helix);helix.scale.setScalar(.93);
     const pairs=23,turns=3.1,radius=.54,spacing=.094;
@@ -127,6 +127,26 @@ function createModel(kind) {
   return {root,animate};
 }
 
+function renderEntry(entry, time) {
+  if (!context || context.renderer.getContext()?.isContextLost?.()) return;
+  const { root, animate } = entry.model;
+  root.visible = true;
+  const targetX = motion.matches ? 0 : Number.parseFloat(entry.host.style.getPropertyValue("--pointer-x")) || 0;
+  const targetY = motion.matches ? 0 : Number.parseFloat(entry.host.style.getPropertyValue("--pointer-y")) || 0;
+  entry.pointerX += (targetX - entry.pointerX) * 0.14;
+  entry.pointerY += (targetY - entry.pointerY) * 0.14;
+  root.rotation.y = 0.23 * Math.sin(time * 0.8) + entry.pointerX * 0.3;
+  root.rotation.x = entry.pointerY * 0.18;
+  animate(time);
+  context.renderer.render(context.scene, camera);
+  entry.surface.clearRect(0, 0, 256, 256);
+  entry.surface.drawImage(context.renderer.domElement, 0, 0, 256, 256);
+  root.visible = false;
+  entry.host.dataset.rendered = "true";
+  entry.host.removeAttribute("data-loading");
+  entry.host.removeAttribute("data-fallback");
+}
+
 function draw(t) {
   raf = 0;
   if (document.hidden) return;
@@ -135,24 +155,9 @@ function draw(t) {
   // Keep desktop models smooth while capping mobile and low-core devices at 30 fps.
   if (motion.matches || t-last>=frameInterval-1) {
     last=t;
+    const time=motion.matches?0:t/1000;
     for(const entry of active){
-      const {root,animate}=entry.model;
-      const time=motion.matches?0:t/1000;
-      root.visible=true;
-      const targetX=motion.matches?0:Number.parseFloat(entry.host.style.getPropertyValue("--pointer-x"))||0;
-      const targetY=motion.matches?0:Number.parseFloat(entry.host.style.getPropertyValue("--pointer-y"))||0;
-      entry.pointerX+=(targetX-entry.pointerX)*.14;
-      entry.pointerY+=(targetY-entry.pointerY)*.14;
-      root.rotation.y=.23*Math.sin(time*.8)+entry.pointerX*.3;
-      root.rotation.x=entry.pointerY*.18;
-      animate(time);
-      context.renderer.render(context.scene,camera);
-      entry.surface.clearRect(0,0,256,256);
-      entry.surface.drawImage(context.renderer.domElement,0,0,256,256);
-      root.visible=false;
-      entry.host.dataset.rendered="true";
-      entry.host.removeAttribute("data-loading");
-      entry.host.removeAttribute("data-fallback");
+      renderEntry(entry,time);
     }
   }
   if(!motion.matches) schedule();
@@ -175,6 +180,7 @@ export function register(host,kind) {
   model.root.visible=false;context.scene.add(model.root);
   host.appendChild(output);
   const entry={host,surface,model,visible:false,pointerX:0,pointerY:0};cards.add(entry);
+  renderEntry(entry, motion.matches ? 0 : performance.now() / 1000);
   return {
     show(visible){entry.visible=visible;schedule();},
     remove(){

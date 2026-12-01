@@ -1891,29 +1891,29 @@ const CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 4px 14px rgba(2, 10, 14, 0.16);
-  transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease, background 0.25s ease;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
 }
 .brand:hover .brand-pill {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(2, 10, 14, 0.22);
-}
-.nav.solid .brand-pill {
-  border-color: rgba(19, 32, 39, 0.12);
 }
 .brand-logo-img {
   display: block;
-  height: 34px;
-  max-width: min(30vw, 180px);
+  height: 36px;
+  max-width: min(32vw, 184px);
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(4, 10, 14, 0.28));
+}
+.nav.solid .brand-logo-img {
+  filter: drop-shadow(0 1px 3px rgba(9, 20, 26, 0.12));
 }
 .footer-pill {
-  padding: 5px 12px;
+  padding: 0;
 }
 .footer-pill .brand-logo-img {
   height: 34px;
@@ -3700,7 +3700,7 @@ const CSS = `
   .hero-lead { margin-top: 12px; text-shadow: 0 2px 16px rgba(0, 0, 0, .82); }
   .hero-meta { margin-top: 12px; font-size: 0.82rem; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
   .brand small { display: none; }
-  .brand-pill { padding: 3px 9px; }
+  .brand-pill { padding: 0; }
   .brand-logo-img { height: 28px; max-width: min(42vw, 155px); }
   .footer-pill .brand-logo-img { height: 30px; max-width: 180px; }
   .footer { margin-top: 20px; padding: 44px 0 156px; }
