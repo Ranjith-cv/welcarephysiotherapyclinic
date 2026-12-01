@@ -9,6 +9,7 @@
   opacity: 1;
   transition: opacity 360ms ease, visibility 360ms ease;
 }
+.site-loading .clinic-chat { visibility: hidden !important; pointer-events: none !important; }
 .loading-screen::before,
 .loading-screen::after {
   position: absolute;
@@ -48,33 +49,11 @@
   opacity: 1;
   image-rendering: auto;
 }
-.loading-screen-progress {
-  position: relative;
-  width: min(176px, 48vw);
-  height: 3px;
-  margin-top: 18px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.18);
-}
-.loading-screen-progress i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 38%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #009e49, #0c4da2);
-  animation: loading-progress 1.25s ease-in-out infinite;
-}
 .loading-screen.is-leaving { visibility: hidden; opacity: 0; pointer-events: none; }
-@keyframes loading-progress {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(360%); }
-}
 @media (max-width: 600px) {
   .loading-screen-content { padding: 18px; }
-  .loading-screen-mark { width: min(100%, 300px); }
+  .loading-screen-mark { width: min(100%, 340px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading-screen, .loading-screen-lottie { transition: none; }
-  .loading-screen-progress i { animation: none; width: 100%; }
 }

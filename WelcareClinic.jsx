@@ -1669,20 +1669,6 @@ export default function WelcareClinic() {
       <footer className="footer">
         <div className="container footer-inner">
           <div className="footer-brand">
-            <button
-              type="button"
-              className="brand footer-logo"
-              onClick={() => go("top")}
-              aria-label="Welcare Physiotherapy Clinic"
-            >
-              <span className="brand-pill footer-pill">
-                <img
-                  src={clinicLogo}
-                  alt="Welcare Physiotherapy Clinic"
-                  className="brand-logo-img"
-                />
-              </span>
-            </button>
             <p>{ADDRESS}</p>
           </div>
 
@@ -3677,26 +3663,27 @@ const CSS = `
     object-fit: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: cover;
+    background-size: contain;
   }
   .hero-overlay {
     background:
-      linear-gradient(to bottom, rgba(9, 20, 26, 0.10) 0%, rgba(9, 20, 26, 0.02) 30%, rgba(9, 20, 26, 0.24) 52%, rgba(9, 20, 26, 0.88) 100%);
+      linear-gradient(to bottom, rgba(9, 20, 26, 0.08) 0%, rgba(9, 20, 26, 0.04) 34%, rgba(9, 20, 26, 0.36) 58%, rgba(9, 20, 26, 0.86) 100%);
   }
   .hero-inner { width: 100%; padding-top: max(76px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .hero-content {
     max-width: 36rem;
-    padding: clamp(16px, 4.5vw, 22px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 22px;
-    background: linear-gradient(145deg, rgba(5, 16, 22, 0.76), rgba(5, 16, 22, 0.50));
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
-  .hero-eyebrow { margin-bottom: 10px; }
-  .hero-lead { margin-top: 12px; }
-  .hero-meta { margin-top: 12px; font-size: 0.82rem; }
+  .hero-eyebrow { margin-bottom: 10px; text-shadow: 0 2px 16px rgba(0, 0, 0, .78); }
+  .hero h1 { text-shadow: 0 3px 24px rgba(0, 0, 0, .72); }
+  .hero-lead { margin-top: 12px; text-shadow: 0 2px 16px rgba(0, 0, 0, .82); }
+  .hero-meta { margin-top: 12px; font-size: 0.82rem; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
   .brand small { display: none; }
   .brand-pill { padding: 4px 10px; }
   .brand-logo-img { height: 34px; max-width: min(48vw, 190px); }

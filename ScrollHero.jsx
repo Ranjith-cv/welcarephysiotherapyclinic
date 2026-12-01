@@ -78,7 +78,18 @@ export default function ScrollHero() {
       const frameInAtlas = frame % MOBILE_FRAMES_PER_ATLAS;
       const sourceX = (frameInAtlas % 4) * MOBILE_FRAME_WIDTH;
       const sourceY = Math.floor(frameInAtlas / 4) * MOBILE_FRAME_HEIGHT;
-      const fit = Math.max(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
+      const cover = Math.max(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
+      const coverWidth = MOBILE_FRAME_WIDTH * cover;
+      const coverHeight = MOBILE_FRAME_HEIGHT * cover;
+      context.save();
+      context.filter = `blur(${Math.round(16 * scale)}px) brightness(.58)`;
+      context.drawImage(
+        atlas,
+        sourceX, sourceY, MOBILE_FRAME_WIDTH, MOBILE_FRAME_HEIGHT,
+        (width - coverWidth) / 2, (height - coverHeight) / 2, coverWidth, coverHeight,
+      );
+      context.restore();
+      const fit = Math.min(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
       const drawWidth = MOBILE_FRAME_WIDTH * fit;
       const drawHeight = MOBILE_FRAME_HEIGHT * fit;
       context.drawImage(

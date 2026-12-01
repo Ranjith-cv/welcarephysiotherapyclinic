@@ -111,11 +111,14 @@ export default function LoadingScreen({ onComplete }) {
             context.globalAlpha = blend;
             context.drawImage(currentImage, 0, 0, animation.w, animation.h);
             context.globalAlpha = 1;
+            if (frame >= animation.op - 6) context.clearRect(284, 244, 82, 54);
             return true;
           };
 
-          canvas.width = animation.w;
-          canvas.height = animation.h;
+          const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(animation.w * pixelRatio);
+          canvas.height = Math.round(animation.h * pixelRatio);
+          context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
           context.imageSmoothingEnabled = true;
           context.imageSmoothingQuality = "high";
           await preloadAll();
@@ -184,7 +187,6 @@ export default function LoadingScreen({ onComplete }) {
         <div className="loading-screen-mark">
           <canvas ref={canvasRef} className="loading-screen-lottie" width="640" height="360" aria-hidden="true" />
         </div>
-        <span className="loading-screen-progress" aria-hidden="true"><i /></span>
       </div>
     </div>
   );

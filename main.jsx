@@ -7,10 +7,10 @@ import LoadingScreen from './LoadingScreen.jsx'
 function App() {
   const [loading, setLoading] = useState(true)
   return (
-    <>
+    <div className={loading ? 'site-loading' : undefined}>
       <WelcareClinic />
       {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-    </>
+    </div>
   )
 }
 
