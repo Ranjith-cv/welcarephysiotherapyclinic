@@ -24,31 +24,62 @@ function createModel(kind) {
     return mesh(new T.TorusGeometry(r,t,10,64),m,x,y,z,parent);
   }
   function sphere(r,m,x,y,z) {return mesh(new T.SphereGeometry(r,24,16),m,x,y,z);}
-  function tube(points,r,m) {
-    return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),32,r,8,false),m);
+  function tube(points,r,m,parent=root) {
+    const vectors=points.map(p=>p?.isVector3?p:new T.Vector3(...p));
+    return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vectors),32,r,8,false),m,0,0,0,parent);
   }
-  function star(radius,depth,m,z) {
+  function star(radius,depth,m,z,parent=root) {
     const shape=new T.Shape();
     for(let n=0;n<10;n++){const a=Math.PI/2+n*Math.PI/5, r=n%2?radius*.47:radius;shape[n?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));}
     shape.closePath();
-    return mesh(new T.ExtrudeGeometry(shape,{depth,bevelSegments:2,bevelThickness:.035,bevelSize:.024}),m,0,0,z);
+    return mesh(new T.ExtrudeGeometry(shape,{depth,bevelSegments:3,bevelThickness:.035,bevelSize:.024}),m,0,0,z,parent);
   }
-  if(kind==="coin" || kind==="star") {
-    if(kind==="coin"){
-      const coin=mesh(new T.CylinderGeometry(.87,.87,.20,64),gold);coin.rotation.x=Math.PI/2;
-      ring(.75,.038,gold,0,0,.113);
-      star(.48,.038,gold,.108);
-      const grooves=new T.InstancedMesh(new T.BoxGeometry(.019,.090,.128),steel,60);
-      const stamp=new T.Object3D();
-      for(let n=0;n<60;n++){const a=n*Math.PI/30;stamp.position.set(.84*Math.cos(a),.84*Math.sin(a),0);stamp.rotation.z=a;stamp.updateMatrix();grooves.setMatrixAt(n,stamp.matrix);}
-      root.add(grooves);
-    } else {star(.88,.17,gold,0);box(.18,.28,.17,steel,0,-.69);box(1.02,.22,.60,dark,0,-.89);}
-    animate=t=>{root.rotation.y=.56*Math.sin(t*.8);};
-  } else if(kind==="bars") {
-    const heights=[.40,.63,.85,1.20,1.53], bars=[];
-    box(1.88,.14,.65,steel,0,-.74,0);
-    heights.forEach((h,i)=>bars.push(box(.24,h,.33,teal,(i-2)*.35,0,0)));
-    animate=t=>bars.forEach((b,i)=>{b.scale.y=.87+.13*Math.sin(t*1.2+i*.55);b.position.y=-.66+heights[i]*b.scale.y/2;});
+  if(kind==="rating" || kind==="coin") {
+    const medal=new T.Group();root.add(medal);medal.scale.setScalar(.68);
+    const coin=mesh(new T.CylinderGeometry(.73,.73,.18,64),gold,0,0,0,medal);coin.rotation.x=Math.PI/2;
+    ring(.69,.035,gold,0,0,.105,medal);
+    star(.48,.13,gold,.09,medal);
+    const orbit=new T.Group();orbit.rotation.x=1.05;medal.add(orbit);
+    orbit.add(new T.Mesh(new T.TorusGeometry(1.38,.026,12,112),new T.MeshPhysicalMaterial({color:0x44b67d,metalness:.42,roughness:.23,transparent:true,opacity:.76,clearcoat:1})));
+    const satellites=[];
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5, satellite=star(.12,.045,i%2?steel:gold,0,orbit);
+      satellite.position.set(Math.cos(a)*1.38,Math.sin(a)*1.38,.02);satellites.push(satellite);
+    }
+    animate=t=>{medal.rotation.y=.32*Math.sin(t*.8);medal.rotation.x=.1*Math.sin(t*.45);orbit.rotation.z=t*.48;orbit.rotation.x=1.05+.1*Math.sin(t*.4);satellites.forEach((s,i)=>{s.rotation.z=-t*.48;s.rotation.y=t*.8+i*.2;});};
+  } else if(kind==="star") {star(.88,.17,gold,0);box(.18,.28,.17,steel,0,-.69);box(1.02,.22,.60,dark,0,-.89);}
+  else if(kind==="reviews" || kind==="bars") {
+    const orb=new T.Group();root.add(orb);orb.scale.setScalar(.74);
+    const glass=new T.MeshPhysicalMaterial({color:0xc8f5df,roughness:.08,metalness:.02,transparent:true,opacity:.36,clearcoat:1,clearcoatRoughness:.04,depthWrite:false,envMapIntensity:1.4});
+    const shell=mesh(new T.SphereGeometry(.77,40,40),glass,0,0,0,orb);shell.renderOrder=2;
+    const coreMat=new T.MeshStandardMaterial({color:0x18a965,emissive:0x08683f,emissiveIntensity:.55,metalness:.24,roughness:.22});
+    const core=mesh(new T.SphereGeometry(.43,36,36),coreMat,0,0,0,orb);
+    const orbiters=[];
+    const definitions=[[1.06,.45,.05,6],[1.24,-.72,.42,5],[1.42,1.06,-.36,4]];
+    definitions.forEach(([radius,tiltX,tiltY,count],ringIndex)=>{
+      const track=new T.Group();track.rotation.set(tiltX,tiltY,ringIndex*.24);orb.add(track);
+      track.add(new T.Mesh(new T.TorusGeometry(radius,.012,8,96),new T.MeshBasicMaterial({color:ringIndex===1?0xc28b36:0x42b986,transparent:true,opacity:.48})));
+      for(let i=0;i<count;i++){
+        const dot=mesh(new T.SphereGeometry(ringIndex===2?.095:.12,18,18),ringIndex===1?gold:ringIndex===2?ivory:teal,Math.cos(i*Math.PI*2/count)*radius,Math.sin(i*Math.PI*2/count)*radius,0,track);
+        orbiters.push(dot);
+      }
+      orbiters.push({track,phase:ringIndex*.7,speed:ringIndex%2?.42:-.58});
+    });
+    animate=t=>{orbit.rotation.y=.18*Math.sin(t*.45);orbit.rotation.x=.08*Math.sin(t*.7);core.scale.setScalar(1+.045*Math.sin(t*2.3));core.rotation.y=t*.32;shell.scale.setScalar(1+.025*Math.sin(t*1.4));orbiters.forEach(o=>{if(o.track)o.track.rotation.z=o.phase+t*o.speed;});};
+  } else if(kind==="modalities" || kind==="dna") {
+    const helix=new T.Group();root.add(helix);helix.scale.setScalar(.93);
+    const pairs=23,turns=3.1,radius=.54,spacing=.094;
+    const point=(u,phase)=>new T.Vector3(Math.cos(u*turns*Math.PI*2+phase)*radius,(u-.5)*spacing*(pairs-1),Math.sin(u*turns*Math.PI*2+phase)*radius);
+    [0,Math.PI].forEach((phase,index)=>{const pts=[];for(let j=0;j<=220;j++)pts.push(point(j/220,phase));tube(pts,.034,index?blue:teal,helix);});
+    const rungGeometry=new T.CylinderGeometry(.026,.026,1,10),rungMaterial=new T.MeshStandardMaterial({color:0xa7e3c6,metalness:.3,roughness:.28});
+    const beadGeometry=new T.SphereGeometry(.09,18,18),goldBead=new T.MeshStandardMaterial({color:0xe9ae3d,metalness:.8,roughness:.22}),mintBead=new T.MeshStandardMaterial({color:0xc8f4df,metalness:.28,roughness:.2});
+    const beads=[];const axis=new T.Vector3(0,1,0);
+    for(let i=0;i<pairs;i++){
+      const u=i/(pairs-1),a=point(u,0),b=point(u,Math.PI),direction=a.clone().sub(b);
+      const rung=new T.Mesh(rungGeometry,rungMaterial);rung.position.copy(a).add(b).multiplyScalar(.5);rung.quaternion.setFromUnitVectors(axis,direction.clone().normalize());rung.scale.y=direction.length();helix.add(rung);
+      const beadA=new T.Mesh(beadGeometry,goldBead),beadB=new T.Mesh(beadGeometry,mintBead);beadA.position.copy(a);beadB.position.copy(b);helix.add(beadA,beadB);beads.push(beadA,beadB);
+    }
+    animate=t=>{helix.rotation.y=t*.5;helix.rotation.x=.08*Math.sin(t*.65);beads.forEach((bead,i)=>bead.scale.setScalar(.82+.18*(.5+.5*Math.sin(t*2.4-Math.floor(i/2)*.6))));};
   } else if(kind==="gimbal" || kind==="neuro") {
     const outer=ring(.81,.056,steel), middle=ring(.61,.053,blue,0,0,0,outer), inner=ring(.39,.044,gold,0,0,0,middle);
     sphere(.20,kind==="neuro"?teal:gold,0,0,0);
@@ -108,11 +139,16 @@ function draw(t) {
       const {root,animate}=entry.model;
       const time=motion.matches?0:t/1000;
       root.visible=true;
-      root.rotation.y=.23*Math.sin(time*.8);
+      const targetX=motion.matches?0:Number.parseFloat(entry.host.style.getPropertyValue("--pointer-x"))||0;
+      const targetY=motion.matches?0:Number.parseFloat(entry.host.style.getPropertyValue("--pointer-y"))||0;
+      entry.pointerX+=(targetX-entry.pointerX)*.14;
+      entry.pointerY+=(targetY-entry.pointerY)*.14;
+      root.rotation.y=.23*Math.sin(time*.8)+entry.pointerX*.3;
+      root.rotation.x=entry.pointerY*.18;
       animate(time);
       context.renderer.render(context.scene,camera);
-      entry.surface.clearRect(0,0,192,192);
-      entry.surface.drawImage(context.renderer.domElement,0,0,192,192);
+      entry.surface.clearRect(0,0,256,256);
+      entry.surface.drawImage(context.renderer.domElement,0,0,256,256);
       root.visible=false;
       entry.host.dataset.rendered="true";
       entry.host.removeAttribute("data-loading");
@@ -124,12 +160,12 @@ function schedule(){if(!raf && !document.hidden)raf=requestAnimationFrame(draw);
 
 export function register(host,kind) {
   const output=document.createElement("canvas");
-  output.width=output.height=192;
+  output.width=output.height=256;
   const surface=output.getContext("2d");
   if(!surface) throw Error("Canvas unavailable");
   if(!context){
     context=studio();
-    context.renderer.setPixelRatio(1);context.renderer.setSize(192,192,false);
+    context.renderer.setPixelRatio(1);context.renderer.setSize(256,256,false);
     camera=new T.OrthographicCamera(-1.13,1.13,1.13,-1.13,.1,20);
     camera.position.set(1.35,.82,4.6);camera.lookAt(0,0,0);
     motion.addEventListener("change",schedule);document.addEventListener("visibilitychange",schedule);
@@ -137,7 +173,7 @@ export function register(host,kind) {
   const model=createModel(kind);
   model.root.visible=false;context.scene.add(model.root);
   host.appendChild(output);
-  const entry={host,surface,model,visible:false};cards.add(entry);
+  const entry={host,surface,model,visible:false,pointerX:0,pointerY:0};cards.add(entry);
   return {
     show(visible){entry.visible=visible;schedule();},
     remove(){
