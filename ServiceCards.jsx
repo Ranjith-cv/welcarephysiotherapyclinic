@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import manualTherapy from "./images/services/service-manual-therapy.jpg";
 import electrotherapy from "./images/services/service-electrotherapy.jpg";
 import dryNeedling from "./images/services/service-dry-needling.jpg";
@@ -76,16 +76,37 @@ const CARDS = [
 ];
 
 export default function ServiceCards({ embedded = false } = {}) {
+  const rootRef = useRef(null);
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const total = CARDS.length;
 
   useEffect(() => {
     if (hovered) return;
-    const timer = setInterval(() => {
-      setActive((prev) => (prev + 1) % total);
-    }, 3800);
-    return () => clearInterval(timer);
+    const root = rootRef.current;
+    if (!root) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let timer = 0;
+    const sync = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      if (!visible || document.hidden || motion.matches) return;
+      timer = window.setInterval(() => setActive((prev) => (prev + 1) % total), 3800);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { rootMargin: "100px 0px" });
+    observer.observe(root);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+    };
   }, [hovered, total]);
 
   const step = (dir) => {
@@ -122,7 +143,7 @@ export default function ServiceCards({ embedded = false } = {}) {
   };
 
   return (
-    <div className={embedded ? "sc-root is-embedded" : "sc-root"}>
+    <div ref={rootRef} className={embedded ? "sc-root is-embedded" : "sc-root"}>
       <style>{CSS}</style>
 
       <div

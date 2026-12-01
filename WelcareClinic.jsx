@@ -257,39 +257,23 @@ function Count({ to, dec = 0, suffix = "" }) {
     }
 
     let rafId = 0;
-    let currentP = 0;
-    let targetP = 0;
-    let peakP = 0;
-
-    const measureScroll = () => {
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const raw = (vh * 0.96 - rect.top) / Math.max(vh * 0.30, 140);
-      peakP = Math.max(peakP, Math.max(0, Math.min(1, raw)));
-      targetP = peakP;
-      if (!rafId) rafId = requestAnimationFrame(step);
+    let start = 0;
+    const step = (now) => {
+      const p = Math.min((now - start) / 1500, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setV(to * eased);
+      if (p < 1) rafId = requestAnimationFrame(step);
     };
-
-    const step = () => {
-      const diff = targetP - currentP;
-      if (Math.abs(diff) < 0.002) {
-        currentP = targetP;
-        rafId = 0;
-      } else {
-        currentP += diff * 0.16;
-        rafId = requestAnimationFrame(step);
-      }
-      const ease = 1 - Math.pow(1 - currentP, 2.2);
-      setV(to * ease);
-    };
-
-    measureScroll();
-    window.addEventListener("scroll", measureScroll, { passive: true });
-    window.addEventListener("resize", measureScroll, { passive: true });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      start = performance.now();
+      rafId = requestAnimationFrame(step);
+    }, { threshold: 0.2 });
+    observer.observe(el);
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", measureScroll);
-      window.removeEventListener("resize", measureScroll);
+      observer.disconnect();
     };
   }, [to]);
 
@@ -1415,9 +1399,10 @@ export default function WelcareClinic() {
     let lastLightGlass = false;
     let lastStep = 0;
     let lastNav = "";
+    let scrollFrame = 0;
     const navIds = ["about", "services", "specializations", "care", "faq", "visit"];
 
-    const onScroll = () => {
+    const updateScroll = () => {
       const sy = window.scrollY;
       const docH = document.documentElement.scrollHeight - window.innerHeight;
       const p = docH > 0 ? Math.min(Math.max(sy / docH, 0), 1) : 0;
@@ -1467,11 +1452,19 @@ export default function WelcareClinic() {
         }
       }
     };
+    const onScroll = () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateScroll();
+      });
+    };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(scrollFrame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -3594,7 +3587,6 @@ const CSS = `
 .rv {
   opacity: 0;
   transition: opacity 0.6s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 .rv-up { transform: perspective(1000px) translate3d(0, 32px, -24px) rotateX(10deg); }
 .rv-left { transform: perspective(1000px) translate3d(-34px, 0, -24px) rotateY(12deg); }
@@ -3651,24 +3643,37 @@ const CSS = `
   .hero-sticky { justify-content: flex-end; }
   .hero-media {
     inset: 0;
+    isolation: isolate;
     background: radial-gradient(ellipse at 50% 38%, rgba(30, 98, 91, 0.24), transparent 70%), #09141a;
+  }
+  .hero-media::before {
+    position: absolute;
+    inset: -24px;
+    z-index: 0;
+    content: "";
+    background-image: var(--mobile-poster);
+    background-position: center;
+    background-size: cover;
+    filter: blur(20px) brightness(.58);
+    transform: scale(1.06);
   }
   .hero-video { display: none; }
   .hero-mobile-canvas {
     position: absolute;
     inset: 0;
+    z-index: 1;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
+    pointer-events: none;
   }
   .hero-overlay {
+    z-index: 2;
     background:
       linear-gradient(to bottom, rgba(9, 20, 26, 0.08) 0%, rgba(9, 20, 26, 0.04) 34%, rgba(9, 20, 26, 0.36) 58%, rgba(9, 20, 26, 0.86) 100%);
   }
+  .nav, .nav.solid { backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); }
   .hero-inner { width: 100%; padding-top: max(76px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
   .hero-content {
     max-width: 36rem;

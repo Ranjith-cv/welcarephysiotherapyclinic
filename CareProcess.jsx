@@ -293,25 +293,31 @@ function Step({ s, i, active }) {
 export default function CareProcess() {
   const [head, on] = useIn();
   const box = useRef(null);
-  const [p, setP] = useState(0);
+  const progressRef = useRef(null);
   const [act, setAct] = useState([false, false, false]);
   useEffect(() => {
-    const f = () => {
-      const el = box.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      setP(Math.max(0, Math.min(1, (vh * 0.65 - r.top) / Math.max(r.height, 1))));
-      setAct(
-        [...el.querySelectorAll(".cp-step")].map((n) => n.getBoundingClientRect().top < vh * 0.68)
-      );
+    let frame = 0;
+    const measure = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const el = box.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const nextP = Math.max(0, Math.min(1, (vh * 0.65 - rect.top) / Math.max(rect.height, 1)));
+        if (progressRef.current) progressRef.current.style.height = `${(nextP * 100).toFixed(2)}%`;
+        const nextAct = [...el.querySelectorAll(".cp-step")].map((node) => node.getBoundingClientRect().top < vh * 0.68);
+        setAct((previous) => previous.every((value, index) => value === nextAct[index]) ? previous : nextAct);
+      });
     };
-    f();
-    window.addEventListener("scroll", f, { passive: true });
-    window.addEventListener("resize", f, { passive: true });
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
     return () => {
-      window.removeEventListener("scroll", f);
-      window.removeEventListener("resize", f);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
     };
   }, []);
   return (
@@ -334,7 +340,7 @@ export default function CareProcess() {
         </div>
         <div className="cp-steps" ref={box}>
           <div className="cp-rail">
-            <i style={{ height: `${p * 100}%` }} />
+            <i ref={progressRef} />
           </div>
           {STEPS.map((s, i) => (
             <Step key={s.n} s={s} i={i} active={act[i]} />

@@ -1,6 +1,6 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import "./clinic-chat.css";
-import chatCharacter from "./images/chat-character.svg";
+const PhysiotherapistAvatar = lazy(() => import("./PhysiotherapistAvatar.jsx"));
 
 const PHONE = "09633336625";
 const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnummal+Rd+Kottacherry+Kanhangad";
@@ -25,26 +25,6 @@ function replyTo(question) {
     return { text: "Services include guided exercise, manual therapy, electrotherapy, taping and rehabilitation after surgery. An assessment helps the team plan your care.", book: true };
   if (/book|appointment|session|consult/.test(q)) return { text: "Use the appointment form to request a visit. For the earliest available time, contact reception directly.", book: true };
   return { text: "I can help with clinic services, appointment requests and directions. For a personal question, contact the clinic by phone or WhatsApp." };
-}
-
-function ChatIcon() {
-  return <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 17.5 3.8 21l4.7-1.7H17a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v6.8a4 4 0 0 0 2 3.7Z"/><path d="M7.5 8.5h9m-9 4h6"/></svg>;
-}
-
-function ChatCharacter() {
-  return (
-    <span className="chat-character" aria-hidden="true">
-      <span className="chat-character-aura" />
-      <span className="chat-character-body">
-        <span className="chat-character-cap"><i /><i /></span>
-        <span className="chat-character-head">
-          <i className="chat-character-eye left" /><i className="chat-character-eye right" />
-          <i className="chat-character-smile" />
-        </span>
-        <span className="chat-character-coat"><i /><b /></span>
-      </span>
-    </span>
-  );
 }
 
 export default function WelcareChatAssistant({ onBookService }) {
@@ -85,13 +65,11 @@ export default function WelcareChatAssistant({ onBookService }) {
   }
   return (
     <div className="clinic-chat">
-      <button className="chat-launch" type="button" aria-label="Open clinic chat" aria-haspopup="dialog" aria-controls="clinic-chat-dialog" aria-expanded={open}
+      <button className="chat-launch" type="button" aria-label="Open Welcare physiotherapist assistant" title="Chat with Welcare" aria-haspopup="dialog" aria-controls="clinic-chat-dialog" aria-expanded={open}
         onClick={() => { dialog.current.showModal(); setOpen(true); }}>
-        <span className="chat-character-stage">
-          <img src={chatCharacter} alt="" width="52" height="52" />
-          <ChatCharacter />
-        </span>
-        <span>Clinic chat</span>
+        <Suspense fallback={<span className="chat-character-stage" data-fallback="true" aria-hidden="true" />}>
+          <PhysiotherapistAvatar />
+        </Suspense>
       </button>
       <dialog id="clinic-chat-dialog" ref={dialog} className="chat-panel" aria-labelledby="clinic-chat-title" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) { const b = dialog.current.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close(); } }}>

@@ -36,7 +36,7 @@
 .loading-screen-mark {
   position: relative;
   display: grid;
-  width: min(100%, 460px);
+  width: min(100%, 360px);
   aspect-ratio: 16 / 9;
   place-items: center;
 }
@@ -52,7 +52,7 @@
 .loading-screen.is-leaving { visibility: hidden; opacity: 0; pointer-events: none; }
 @media (max-width: 600px) {
   .loading-screen-content { padding: 18px; }
-  .loading-screen-mark { width: min(100%, 340px); }
+  .loading-screen-mark { width: min(100%, 270px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading-screen, .loading-screen-lottie { transition: none; }

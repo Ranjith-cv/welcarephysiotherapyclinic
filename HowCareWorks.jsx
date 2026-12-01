@@ -155,8 +155,9 @@ function StepScene({ kind }) {
 
 export default function HowCareWorks() {
   const sectionRef = useRef(null);
+  const progressFillRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [activeProgress, setActiveProgress] = useState(-1);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -178,15 +179,19 @@ export default function HowCareWorks() {
     );
     io.observe(el);
 
+    let frame = 0;
     const updateProgress = () => {
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      if (rect.top < vh * 0.94 && rect.bottom > 0) {
-        setRevealed(true);
-      }
-      const raw = (vh * 0.8 - rect.top) / Math.max(rect.height * 0.92, 300);
-      const clamped = Math.max(0, Math.min(1, raw));
-      setProgress(clamped);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const raw = (vh * 0.8 - rect.top) / Math.max(rect.height * 0.92, 300);
+        const progress = Math.max(0, Math.min(1, raw));
+        if (progressFillRef.current) progressFillRef.current.style.width = `${(progress * 100).toFixed(2)}%`;
+        const nextActive = STEPS.reduce((active, step, index) => progress >= step.threshold ? index : active, -1);
+        setActiveProgress((previous) => previous === nextActive ? previous : nextActive);
+      });
     };
 
     updateProgress();
@@ -194,6 +199,7 @@ export default function HowCareWorks() {
     window.addEventListener("resize", updateProgress);
 
     return () => {
+      cancelAnimationFrame(frame);
       io.disconnect();
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);
@@ -269,7 +275,7 @@ export default function HowCareWorks() {
         <div className="hcw-progress-track" aria-hidden="true">
           <div
             className="hcw-progress-fill"
-            style={{ width: `${(progress * 100).toFixed(2)}%` }}
+            ref={progressFillRef}
           >
             <span className="hcw-progress-dot" />
           </div>
@@ -277,7 +283,7 @@ export default function HowCareWorks() {
 
         <div className="hcw-grid">
           {STEPS.map((step, idx) => {
-            const isActive = progress >= step.threshold;
+            const isActive = idx <= activeProgress;
             return (
               <div
                 key={step.num}

@@ -29,7 +29,7 @@ export default function ScrollHero() {
     const hero = heroRef.current;
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
+    const context = canvas.getContext("2d", { alpha: true, desynchronized: true });
     const sticky = hero.querySelector(".hero-sticky");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = window.matchMedia("(max-width: 780px)");
@@ -72,23 +72,11 @@ export default function ScrollHero() {
         canvas.width = width;
         canvas.height = height;
       }
-      context.fillStyle = "#09141a";
-      context.fillRect(0, 0, width, height);
+      context.clearRect(0, 0, width, height);
       if (!atlas?.complete || !atlas.naturalWidth) return;
       const frameInAtlas = frame % MOBILE_FRAMES_PER_ATLAS;
       const sourceX = (frameInAtlas % 4) * MOBILE_FRAME_WIDTH;
       const sourceY = Math.floor(frameInAtlas / 4) * MOBILE_FRAME_HEIGHT;
-      const cover = Math.max(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
-      const coverWidth = MOBILE_FRAME_WIDTH * cover;
-      const coverHeight = MOBILE_FRAME_HEIGHT * cover;
-      context.save();
-      context.filter = `blur(${Math.round(16 * scale)}px) brightness(.58)`;
-      context.drawImage(
-        atlas,
-        sourceX, sourceY, MOBILE_FRAME_WIDTH, MOBILE_FRAME_HEIGHT,
-        (width - coverWidth) / 2, (height - coverHeight) / 2, coverWidth, coverHeight,
-      );
-      context.restore();
       const fit = Math.min(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
       const drawWidth = MOBILE_FRAME_WIDTH * fit;
       const drawHeight = MOBILE_FRAME_HEIGHT * fit;
@@ -190,12 +178,11 @@ export default function ScrollHero() {
   return (
     <section id="top" className="hero" ref={heroRef}>
       <div className="hero-sticky">
-        <div className="hero-media" aria-hidden="true">
+        <div className="hero-media" style={{ "--mobile-poster": `url(${mobilePoster})` }} aria-hidden="true">
           <video ref={videoRef} className="hero-video" poster={poster} preload="metadata" muted playsInline />
           <canvas
             ref={canvasRef}
             className="hero-mobile-canvas"
-            style={{ backgroundImage: `url(${mobilePoster})` }}
             aria-hidden="true"
           />
           <div className="hero-overlay" />

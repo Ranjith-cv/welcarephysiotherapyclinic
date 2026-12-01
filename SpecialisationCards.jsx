@@ -268,10 +268,13 @@ export default function SpecialisationCards() {
     }
 
     let rafId = 0;
+    let visible = false;
     let lastTime = performance.now();
     const baseSpeed = 34; // calm constant speed moving left-to-right (px/sec)
 
     const tick = (now) => {
+      rafId = 0;
+      if (!visible || document.hidden) return;
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       const s = stateRef.current;
@@ -296,10 +299,30 @@ export default function SpecialisationCards() {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (!visible || document.hidden || rafId) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+    const stopLoop = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) startLoop();
+      else stopLoop();
+    }, { rootMargin: "120px 0px" });
+    if (viewportRef.current) visibility.observe(viewportRef.current);
+    else visible = true;
+    const onDocumentVisibility = () => document.hidden ? stopLoop() : startLoop();
+    document.addEventListener("visibilitychange", onDocumentVisibility);
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", onDocumentVisibility);
       if (ro) ro.disconnect();
       else window.removeEventListener("resize", measure);
       if (mq.removeEventListener) mq.removeEventListener("change", onMqChange);

@@ -5,7 +5,8 @@ export function studio({ preserveDrawingBuffer = false, powerPreference = "low-p
   // Card scenes are copied into lightweight display canvases; preserve the WebGL
   // drawing buffer so that copy remains reliable across browser/GPU timings.
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer, powerPreference });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const mobilePixelRatio = matchMedia("(max-width: 780px)").matches ? 1 : 1.5;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobilePixelRatio));
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
