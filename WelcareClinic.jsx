@@ -2152,6 +2152,7 @@ const CSS = `
   object-position: 65% center;
   display: block;
 }
+.hero-mobile-canvas { display: none; }
 .hero-overlay {
   position: absolute;
   inset: 0;
@@ -3664,13 +3665,20 @@ const CSS = `
   .hero-sticky { justify-content: flex-end; }
   .hero-media {
     bottom: auto;
-    height: 40svh;
+    height: min(52svh, 34rem);
     background: radial-gradient(ellipse at 50% 38%, rgba(30, 98, 91, 0.24), transparent 70%), #09141a;
   }
-  .hero-video {
+  .hero-video { display: none; }
+  .hero-mobile-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: center top;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
   }
   .hero-overlay {
     background:

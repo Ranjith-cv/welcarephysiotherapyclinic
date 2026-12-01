@@ -6,6 +6,9 @@ export default function CardModel({ kind, children }) {
   useEffect(() => {
     const host = ref.current;
     let active = true, visible = false, subscription;
+    const fallbackTimer = window.setTimeout(() => {
+      if (active && !host.dataset.rendered) host.dataset.fallback = "true";
+    }, 1800);
     host.dataset.loading = "true";
     const load = async () => {
       try {
@@ -22,7 +25,7 @@ export default function CardModel({ kind, children }) {
     if (!("IntersectionObserver" in window)) {
       visible = true;
       load();
-      return () => { active = false; subscription?.remove(); };
+      return () => { active = false; window.clearTimeout(fallbackTimer); subscription?.remove(); };
     }
     const observer = new IntersectionObserver(async ([entry]) => {
       visible = entry.isIntersecting;
@@ -32,7 +35,7 @@ export default function CardModel({ kind, children }) {
       subscription?.show(visible);
     });
     observer.observe(host);
-    return () => { active = false; observer.disconnect(); subscription?.remove(); };
+    return () => { active = false; window.clearTimeout(fallbackTimer); observer.disconnect(); subscription?.remove(); };
   }, [kind]);
   return <div className="card-model" ref={ref} data-icon={kind} data-loading="true" aria-hidden="true">{children}</div>;
 }

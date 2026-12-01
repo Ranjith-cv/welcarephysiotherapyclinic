@@ -65,7 +65,7 @@ export default function LoadingScreen({ onComplete }) {
         controller.abort();
         setAnimationReady(false);
         finishWithFallback();
-      }, 8000);
+      }, 12000);
       const play = async () => {
         try {
           const response = await fetch(`${import.meta.env.BASE_URL}welcare-loading.json`, { cache: "force-cache", signal: controller.signal });
@@ -92,8 +92,8 @@ export default function LoadingScreen({ onComplete }) {
             image.src = asset.p;
             return image;
           };
-          const preloadRange = async (from, to) => {
-            const ids = new Set(layers.filter((layer) => layer.op > from && layer.ip < to).map((layer) => layer.refId));
+          const preloadAll = async () => {
+            const ids = new Set(layers.map((layer) => layer.refId));
             await Promise.all([...ids].map((id) => waitForImage(getImage(id))));
           };
           const drawFrame = (frame) => {
@@ -121,16 +121,14 @@ export default function LoadingScreen({ onComplete }) {
           canvas.height = animation.h;
           context.imageSmoothingEnabled = true;
           context.imageSmoothingQuality = "high";
-          let warmedThrough = animation.ip;
-          const initialWarm = Math.min(animation.op, animation.ip + 18);
-          await preloadRange(animation.ip, initialWarm);
+          await preloadAll();
           if (cancelled || bailedOut) return;
-          warmedThrough = initialWarm;
 
           const frameInterval = 1000 / 60;
           const animationStarted = performance.now();
           let lastFrame = -1;
           let lastDrawAt = 0;
+          if (!drawFrame(animation.ip)) throw new Error("The loading animation could not render its first frame");
           setAnimationReady(true);
 
           const render = (now) => {
@@ -141,13 +139,6 @@ export default function LoadingScreen({ onComplete }) {
                 lastFrame = frame;
                 lastDrawAt = now;
               }
-            }
-
-            if (frame + 7 >= warmedThrough && warmedThrough < animation.op) {
-              const nextWarm = Math.min(animation.op, frame + 22);
-              const from = warmedThrough;
-              warmedThrough = nextWarm;
-              preloadRange(from, nextWarm).catch(() => {});
             }
 
             if (frame >= animation.op - 1) {

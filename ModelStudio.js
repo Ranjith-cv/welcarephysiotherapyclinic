@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-export function studio() {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+export function studio({ preserveDrawingBuffer = false, powerPreference = "low-power" } = {}) {
+  // Card scenes are copied into lightweight display canvases; preserve the WebGL
+  // drawing buffer so that copy remains reliable across browser/GPU timings.
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer, powerPreference });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

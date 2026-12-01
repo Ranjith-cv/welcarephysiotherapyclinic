@@ -152,6 +152,7 @@ function draw(t) {
       root.visible=false;
       entry.host.dataset.rendered="true";
       entry.host.removeAttribute("data-loading");
+      entry.host.removeAttribute("data-fallback");
     }
   }
   if(!motion.matches) schedule();
@@ -164,7 +165,7 @@ export function register(host,kind) {
   const surface=output.getContext("2d");
   if(!surface) throw Error("Canvas unavailable");
   if(!context){
-    context=studio();
+    context=studio({ preserveDrawingBuffer: true, powerPreference: "high-performance" });
     context.renderer.setPixelRatio(1);context.renderer.setSize(256,256,false);
     camera=new T.OrthographicCamera(-1.13,1.13,1.13,-1.13,.1,20);
     camera.position.set(1.35,.82,4.6);camera.lookAt(0,0,0);

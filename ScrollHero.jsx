@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import poster from "./images/hero/frame_001.jpg";
+import mobilePoster from "./images/hero/mobile-poster.jpg";
 import desktopVideo from "./images/hero/hero-desktop.mp4";
-import mobileVideo from "./images/hero/hero-mobile.mp4";
+import mobileAtlas01 from "./images/hero/mobile-atlas/atlas-01.jpg";
+import mobileAtlas02 from "./images/hero/mobile-atlas/atlas-02.jpg";
+import mobileAtlas03 from "./images/hero/mobile-atlas/atlas-03.jpg";
+import mobileAtlas04 from "./images/hero/mobile-atlas/atlas-04.jpg";
 
 const FPS = 60;
+const MOBILE_FRAME_COUNT = 155;
+const MOBILE_FRAMES_PER_ATLAS = 40;
+const MOBILE_FRAME_WIDTH = 288;
+const MOBILE_FRAME_HEIGHT = 512;
+const MOBILE_ATLASES = [mobileAtlas01, mobileAtlas02, mobileAtlas03, mobileAtlas04];
 const chapters = [
   { title: "Move without", accent: "pain.", lead: "Evidence-based spine, joint & recovery care." },
   { title: "Rebuild your", accent: "strength.", lead: "Work one-to-one with a physiotherapist on strength, balance and mobility." },
@@ -13,11 +22,14 @@ const chapters = [
 export default function ScrollHero() {
   const heroRef = useRef(null);
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
   const [chapter, setChapter] = useState(0);
 
   useEffect(() => {
     const hero = heroRef.current;
     const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext("2d", { alpha: false, desynchronized: true });
     const sticky = hero.querySelector(".hero-sticky");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = window.matchMedia("(max-width: 780px)");
@@ -28,6 +40,63 @@ export default function ScrollHero() {
     let progress = 0;
     let activeChapter = -1;
     let visible = false;
+    const atlases = new Map();
+    let lastDrawnFrame = -1;
+    let lastRequestedFrame = 0;
+
+    function loadAtlas(index) {
+      if (index < 0 || index >= MOBILE_ATLASES.length) return null;
+      if (atlases.has(index)) return atlases.get(index);
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => {
+        if (mobile.matches && visible) drawMobileFrame();
+      };
+      image.src = MOBILE_ATLASES[index];
+      atlases.set(index, image);
+      return image;
+    }
+
+    function drawMobileFrame() {
+      if (!mobile.matches || !context) return;
+      const frame = motion.matches ? 0 : Math.round(progress * (MOBILE_FRAME_COUNT - 1));
+      const atlasIndex = Math.floor(frame / MOBILE_FRAMES_PER_ATLAS);
+      const direction = frame >= lastRequestedFrame ? 1 : -1;
+      const atlas = loadAtlas(atlasIndex);
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = Math.round(bounds.width * scale);
+      const height = Math.round(bounds.height * scale);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      context.fillStyle = "#09141a";
+      context.fillRect(0, 0, width, height);
+      if (!atlas?.complete || !atlas.naturalWidth) return;
+      const frameInAtlas = frame % MOBILE_FRAMES_PER_ATLAS;
+      const sourceX = (frameInAtlas % 4) * MOBILE_FRAME_WIDTH;
+      const sourceY = Math.floor(frameInAtlas / 4) * MOBILE_FRAME_HEIGHT;
+      const fit = Math.min(width / MOBILE_FRAME_WIDTH, height / MOBILE_FRAME_HEIGHT);
+      const drawWidth = MOBILE_FRAME_WIDTH * fit;
+      const drawHeight = MOBILE_FRAME_HEIGHT * fit;
+      context.drawImage(
+        atlas,
+        sourceX, sourceY, MOBILE_FRAME_WIDTH, MOBILE_FRAME_HEIGHT,
+        (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight,
+      );
+      lastDrawnFrame = frame;
+      lastRequestedFrame = frame;
+      const neighbourIndex = atlasIndex + direction;
+      loadAtlas(neighbourIndex);
+      for (const [index, image] of atlases) {
+        if (index !== atlasIndex && index !== neighbourIndex) {
+          image.src = "";
+          atlases.delete(index);
+        }
+      }
+    }
 
     function syncVideo() {
       if (!visible || motion.matches || video.seeking || !Number.isFinite(video.duration)) return;
@@ -46,8 +115,12 @@ export default function ScrollHero() {
         activeChapter = next;
         setChapter(next);
       }
+      if (mobile.matches) {
+        if (visible && lastDrawnFrame !== (motion.matches ? 0 : Math.round(progress * (MOBILE_FRAME_COUNT - 1)))) drawMobileFrame();
+        return;
+      }
       if (!visible || motion.matches) return;
-      if (!video.hasAttribute("src")) video.src = mobile.matches ? mobileVideo : desktopVideo;
+      if (!video.hasAttribute("src")) video.src = desktopVideo;
       syncVideo();
     }
 
@@ -60,6 +133,7 @@ export default function ScrollHero() {
       start = window.scrollY + rect.top;
       end = start + rect.height;
       travel = Math.max(1, rect.height - sticky.clientHeight);
+      if (mobile.matches) drawMobileFrame();
       requestUpdate();
     }
 
@@ -68,6 +142,10 @@ export default function ScrollHero() {
         video.removeAttribute("src");
         video.load();
       }
+      for (const image of atlases.values()) image.src = "";
+      atlases.clear();
+      lastDrawnFrame = -1;
+      lastRequestedFrame = 0;
       requestUpdate();
     }
 
@@ -97,7 +175,13 @@ export default function ScrollHero() {
     <section id="top" className="hero" ref={heroRef}>
       <div className="hero-sticky">
         <div className="hero-media" aria-hidden="true">
-          <video ref={videoRef} className="hero-video" poster={poster} preload="auto" muted playsInline />
+          <video ref={videoRef} className="hero-video" poster={poster} preload="none" muted playsInline />
+          <canvas
+            ref={canvasRef}
+            className="hero-mobile-canvas"
+            style={{ backgroundImage: `url(${mobilePoster})` }}
+            aria-hidden="true"
+          />
           <div className="hero-overlay" />
         </div>
         <div className="container hero-inner">

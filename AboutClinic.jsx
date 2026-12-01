@@ -241,6 +241,7 @@ const CSS = `
 .ab-fallback-dna i:nth-child(even){transform:translateX(-10px) rotate(-6deg)}
 @media(max-width:1100px){.ab-wrap{grid-template-columns:1fr;gap:20px}.ab-cards{gap:20px}}
 @media(max-width:960px){.ab-cards{grid-template-columns:1fr;max-width:480px;margin:0 auto;gap:20px}}
+@media(min-width:1101px) and (max-width:1366px){.ab{padding:84px 4vw}.ab-wrap{grid-template-columns:.72fr 1.28fr;gap:32px}.ab-cards{gap:12px}.ab-face{padding:11px}.ab-stage{height:clamp(172px,16vw,210px);border-radius:20px}.ab-tag{top:11px;left:10px;gap:6px;padding:6px 9px;font-size:.61rem;letter-spacing:.07em}.ab-info{padding:15px 7px 8px}.ab-number strong{font-size:clamp(2.35rem,3.6vw,3.1rem)}.ab-number b{font-size:clamp(2.3rem,3.4vw,3rem)}.ab-lab{font-size:.96rem}.ab-foot{font-size:.76rem}}
 @media(max-width:700px){.ab{padding:64px 5vw}.ab-stage{height:220px}.ab-face{padding:12px;border-radius:28px}.ab-info{padding:16px 8px 9px}.ab-number{min-height:52px}.ab-number strong{font-size:2.9rem}.ab-number b{font-size:2.7rem}.ab-lab{font-size:1.08rem}}
 @media(hover:none){.ab-glare{display:none}.ab-sc{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.ab *{animation:none!important;transition:none!important}.ab-cw,.ab-rise{opacity:1;transform:none}}
