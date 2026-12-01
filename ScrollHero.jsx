@@ -18,6 +18,7 @@ export default function ScrollHero() {
   useEffect(() => {
     const hero = heroRef.current;
     const video = videoRef.current;
+    const sticky = hero.querySelector(".hero-sticky");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobile = window.matchMedia("(max-width: 780px)");
     let raf = 0;
@@ -58,7 +59,7 @@ export default function ScrollHero() {
       const rect = hero.getBoundingClientRect();
       start = window.scrollY + rect.top;
       end = start + rect.height;
-      travel = Math.max(1, rect.height - video.parentElement.clientHeight);
+      travel = Math.max(1, rect.height - sticky.clientHeight);
       requestUpdate();
     }
 
@@ -75,6 +76,7 @@ export default function ScrollHero() {
     video.addEventListener("seeked", syncVideo);
     const resize = new ResizeObserver(measure);
     resize.observe(hero);
+    resize.observe(sticky);
     resize.observe(video.parentElement);
     window.addEventListener("scroll", requestUpdate, { passive: true });
     motion.addEventListener("change", resetMedia);

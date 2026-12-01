@@ -3539,7 +3539,7 @@ const CSS = `
   gap: 32px;
   align-items: center;
 }
-.footer-logo { color: #0B2138; font-size: 1.05rem; margin-bottom: 10px; }
+.footer-logo { color: #0B2138; font-size: 1.05rem; margin-bottom: 20px; }
 .footer-brand p { font-size: 0.88rem; color: #4A5D73; max-width: 340px; }
 .footer-links {
   display: flex;
@@ -3664,7 +3664,7 @@ const CSS = `
   .hero-sticky { justify-content: flex-end; }
   .hero-media {
     bottom: auto;
-    height: 58svh;
+    height: 40svh;
     background: radial-gradient(ellipse at 50% 38%, rgba(30, 98, 91, 0.24), transparent 70%), #09141a;
   }
   .hero-video {
@@ -3674,7 +3674,7 @@ const CSS = `
   }
   .hero-overlay {
     background:
-      linear-gradient(to bottom, rgba(9, 20, 26, 0.12) 0%, rgba(9, 20, 26, 0.12) 44%, rgba(9, 20, 26, 0.78) 73%, rgba(9, 20, 26, 0.97) 100%);
+      linear-gradient(to bottom, rgba(9, 20, 26, 0.08) 0%, rgba(9, 20, 26, 0.12) 56%, rgba(9, 20, 26, 0.32) 100%);
   }
   .hero-inner { padding-top: 0; padding-bottom: clamp(76px, 11svh, 112px); }
   .hero-content { max-width: 36rem; }
@@ -3685,7 +3685,7 @@ const CSS = `
   .brand-pill { padding: 4px 10px; }
   .brand-logo-img { height: 34px; max-width: min(48vw, 190px); }
   .footer-pill .brand-logo-img { height: 36px; max-width: 220px; }
-  .footer { padding: 44px 0 156px; }
+  .footer { margin-top: 20px; padding: 44px 0 156px; }
   .footer-inner { gap: 22px; }
   .footer-links { gap: 12px 18px; white-space: normal; }
   .section { padding: 72px 0; scroll-margin-top: 96px; }
