@@ -844,10 +844,6 @@ export default function WelcareChatAssistant({ onBookService }) {
           {needsLanguagePick && (
             <div className="chat-lang-gate" role="region" aria-label="Select chat language">
               <div className="chat-welcome">
-                <div className="chat-welcome-kicker">
-                  <span className="chat-spark" aria-hidden="true">✦</span>
-                  <span>Welcare Physiotherapy · Language</span>
-                </div>
                 <h3>Select your language / നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക</h3>
                 <p>
                   This assistant answers only <strong>physiotherapy &amp; Welcare Clinic</strong> questions. Choose your preferred language to continue.
