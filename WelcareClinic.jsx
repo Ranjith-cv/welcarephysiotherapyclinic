@@ -3664,8 +3664,7 @@ const CSS = `
   .services-bento > div { grid-column: span 12 !important; }
   .hero-sticky { justify-content: flex-end; }
   .hero-media {
-    bottom: auto;
-    height: min(52svh, 34rem);
+    inset: 0;
     background: radial-gradient(ellipse at 50% 38%, rgba(30, 98, 91, 0.24), transparent 70%), #09141a;
   }
   .hero-video { display: none; }
@@ -3675,17 +3674,26 @@ const CSS = `
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-size: contain;
+    background-size: cover;
   }
   .hero-overlay {
     background:
-      linear-gradient(to bottom, rgba(9, 20, 26, 0.08) 0%, rgba(9, 20, 26, 0.12) 56%, rgba(9, 20, 26, 0.32) 100%);
+      linear-gradient(to bottom, rgba(9, 20, 26, 0.10) 0%, rgba(9, 20, 26, 0.02) 30%, rgba(9, 20, 26, 0.24) 52%, rgba(9, 20, 26, 0.88) 100%);
   }
-  .hero-inner { padding-top: 0; padding-bottom: clamp(76px, 11svh, 112px); }
-  .hero-content { max-width: 36rem; }
+  .hero-inner { width: 100%; padding-top: max(76px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .hero-content {
+    max-width: 36rem;
+    padding: clamp(16px, 4.5vw, 22px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(5, 16, 22, 0.76), rgba(5, 16, 22, 0.50));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+  }
   .hero-eyebrow { margin-bottom: 10px; }
   .hero-lead { margin-top: 12px; }
   .hero-meta { margin-top: 12px; font-size: 0.82rem; }
