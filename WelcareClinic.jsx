@@ -1684,6 +1684,9 @@ export default function WelcareClinic() {
             <a href={MAP} target="_blank" rel="noreferrer">
               Directions
             </a>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("welcare:open-cookie-settings"))}>
+              Cookie Settings
+            </button>
           </div>
 
           <div className="footer-contact">
