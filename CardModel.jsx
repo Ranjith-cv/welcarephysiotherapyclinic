@@ -6,18 +6,33 @@ export default function CardModel({ kind, children }) {
   useEffect(() => {
     const host = ref.current;
     let active = true, visible = false, subscription;
+    host.dataset.loading = "true";
+    const load = async () => {
+      try {
+        const { register } = await import("./cardStudio.js");
+        if (active && visible && !subscription) subscription = register(host, kind);
+        subscription?.show(visible);
+      } catch {
+        if (active) {
+          host.removeAttribute("data-loading");
+          host.dataset.fallback = "true";
+        }
+      }
+    };
+    if (!("IntersectionObserver" in window)) {
+      visible = true;
+      load();
+      return () => { active = false; subscription?.remove(); };
+    }
     const observer = new IntersectionObserver(async ([entry]) => {
       visible = entry.isIntersecting;
       if (visible && !subscription) {
-        try {
-          const { register } = await import("./cardStudio.js");
-          if (active && visible && !subscription) subscription = register(host, kind);
-        } catch { return; }
+        await load();
       }
       subscription?.show(visible);
     });
     observer.observe(host);
     return () => { active = false; observer.disconnect(); subscription?.remove(); };
   }, [kind]);
-  return <div className="card-model" ref={ref} data-icon={kind} aria-hidden="true">{children}</div>;
+  return <div className="card-model" ref={ref} data-icon={kind} data-loading="true" aria-hidden="true">{children}</div>;
 }

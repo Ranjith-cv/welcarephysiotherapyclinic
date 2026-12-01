@@ -115,6 +115,7 @@ function draw(t) {
       entry.surface.drawImage(context.renderer.domElement,0,0,192,192);
       root.visible=false;
       entry.host.dataset.rendered="true";
+      entry.host.removeAttribute("data-loading");
     }
   }
   if(!motion.matches) schedule();
