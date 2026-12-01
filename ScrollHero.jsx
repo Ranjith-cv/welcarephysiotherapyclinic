@@ -120,7 +120,10 @@ export default function ScrollHero() {
         return;
       }
       if (!visible || motion.matches) return;
-      if (!video.hasAttribute("src")) video.src = desktopVideo;
+      if (!video.hasAttribute("src")) {
+        video.src = desktopVideo;
+        video.load();
+      }
       syncVideo();
     }
 
@@ -150,6 +153,7 @@ export default function ScrollHero() {
     }
 
     // Keep only the latest requested position while the decoder finishes a seek.
+    video.addEventListener("loadedmetadata", syncVideo);
     video.addEventListener("loadeddata", syncVideo);
     video.addEventListener("seeked", syncVideo);
     const resize = new ResizeObserver(measure);
@@ -166,6 +170,7 @@ export default function ScrollHero() {
       window.removeEventListener("scroll", requestUpdate);
       motion.removeEventListener("change", resetMedia);
       mobile.removeEventListener("change", resetMedia);
+      video.removeEventListener("loadedmetadata", syncVideo);
       video.removeEventListener("loadeddata", syncVideo);
       video.removeEventListener("seeked", syncVideo);
     };
@@ -175,7 +180,7 @@ export default function ScrollHero() {
     <section id="top" className="hero" ref={heroRef}>
       <div className="hero-sticky">
         <div className="hero-media" aria-hidden="true">
-          <video ref={videoRef} className="hero-video" poster={poster} preload="none" muted playsInline />
+          <video ref={videoRef} className="hero-video" poster={poster} preload="metadata" muted playsInline />
           <canvas
             ref={canvasRef}
             className="hero-mobile-canvas"

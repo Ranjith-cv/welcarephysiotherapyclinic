@@ -39,28 +39,14 @@
   aspect-ratio: 16 / 9;
   place-items: center;
 }
-.loading-screen-fallback {
-  position: absolute;
-  width: 66%;
-  height: auto;
-  object-fit: contain;
-  transition: opacity 200ms ease;
-}
 .loading-screen-lottie {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: auto;
-  opacity: 0;
-  transition: opacity 240ms ease;
-}
-.loading-screen.has-lottie .loading-screen-fallback { opacity: 0; }
-.loading-screen.has-lottie .loading-screen-lottie { opacity: 1; }
-.loading-screen-caption {
-  margin: 4px 0 0;
-  color: rgba(241, 248, 246, 0.88);
-  font: 600 clamp(0.82rem, 2.7vw, 0.96rem)/1.4 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
-  letter-spacing: 0.025em;
+  opacity: 1;
+  image-rendering: auto;
 }
 .loading-screen-progress {
   position: relative;
@@ -87,9 +73,8 @@
 @media (max-width: 600px) {
   .loading-screen-content { padding: 18px; }
   .loading-screen-mark { width: min(100%, 300px); }
-  .loading-screen-caption { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loading-screen, .loading-screen-fallback, .loading-screen-lottie { transition: none; }
+  .loading-screen, .loading-screen-lottie { transition: none; }
   .loading-screen-progress i { animation: none; width: 100%; }
 }

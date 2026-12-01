@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import clinicLogo from "./welcare-logo.webp";
 import "./loading-screen.css";
 
 const MINIMUM_SCREEN_TIME = 1200;
@@ -15,7 +14,6 @@ function waitForImage(image) {
 
 export default function LoadingScreen({ onComplete }) {
   const canvasRef = useRef(null);
-  const [animationReady, setAnimationReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -57,13 +55,12 @@ export default function LoadingScreen({ onComplete }) {
       finishIfReady();
     };
 
-    if (prefersReducedMotion || !context) {
+    if (!context) {
       minimumTimer = window.setTimeout(finishWithFallback, MINIMUM_SCREEN_TIME);
     } else {
       animationTimeout = window.setTimeout(() => {
         bailedOut = true;
         controller.abort();
-        setAnimationReady(false);
         finishWithFallback();
       }, 12000);
       const play = async () => {
@@ -129,7 +126,12 @@ export default function LoadingScreen({ onComplete }) {
           let lastFrame = -1;
           let lastDrawAt = 0;
           if (!drawFrame(animation.ip)) throw new Error("The loading animation could not render its first frame");
-          setAnimationReady(true);
+          if (prefersReducedMotion) {
+            animationComplete = true;
+            window.clearTimeout(animationTimeout);
+            finishIfReady();
+            return;
+          }
 
           const render = (now) => {
             if (cancelled) return;
@@ -177,13 +179,11 @@ export default function LoadingScreen({ onComplete }) {
   }, [onComplete]);
 
   return (
-    <div className={`loading-screen${animationReady ? " has-lottie" : ""}${leaving ? " is-leaving" : ""}`} role="status" aria-live="polite">
+    <div className={`loading-screen${leaving ? " is-leaving" : ""}`} role="status" aria-live="polite">
       <div className="loading-screen-content">
         <div className="loading-screen-mark">
-          <img className="loading-screen-fallback" src={clinicLogo} alt="Welcare Physiotherapy Clinic" />
-          <canvas ref={canvasRef} className="loading-screen-lottie" aria-hidden="true" />
+          <canvas ref={canvasRef} className="loading-screen-lottie" width="640" height="360" aria-hidden="true" />
         </div>
-        <p className="loading-screen-caption">Welcare Physiotherapy Clinic</p>
         <span className="loading-screen-progress" aria-hidden="true"><i /></span>
       </div>
     </div>
