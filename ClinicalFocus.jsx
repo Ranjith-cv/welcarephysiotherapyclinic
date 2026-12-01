@@ -154,32 +154,58 @@ function FocusScene3D({ id }) {
   );
 }
 
+const preloadedFocusImages = new Set();
+
+function preloadFocusImages() {
+  if (typeof Image === "undefined") return;
+  for (const area of FOCUS_AREAS) {
+    if (!area.image || preloadedFocusImages.has(area.image)) continue;
+    preloadedFocusImages.add(area.image);
+    const img = new Image();
+    img.decoding = "sync";
+    img.src = area.image;
+    img.decode?.().catch(() => {});
+  }
+}
+
 export default function ClinicalFocus({ onSchedule } = {}) {
   const [activeId, setActiveId] = useState("ortho");
   const [mobileIdx, setMobileIdx] = useState(0);
   const [mobilePaused, setMobilePaused] = useState(false);
   const [expandedId, setExpandedId] = useState("neuro");
   const [revealed, setRevealed] = useState(false);
+  const [loadedMap, setLoadedMap] = useState({});
   const rootRef = useRef(null);
   const deckRef = useRef(null);
   const touchStartX = useRef(0);
 
   useEffect(() => {
+    preloadFocusImages();
+    const imgs = rootRef.current?.querySelectorAll("img.cf-photo");
+    if (!imgs) return;
+    const ready = {};
+    imgs.forEach((img, i) => {
+      if (img.complete && img.naturalWidth && FOCUS_AREAS[i]) ready[FOCUS_AREAS[i].id] = true;
+    });
+    if (Object.keys(ready).length) setLoadedMap((prev) => ({ ...prev, ...ready }));
+  }, []);
+
+  useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
+    if (mq.matches || el.getBoundingClientRect().top < (window.innerHeight || 800) + 260) {
       setRevealed(true);
       return;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 800) + 260) {
           setRevealed(true);
           io.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01, rootMargin: "260px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -322,14 +348,15 @@ export default function ClinicalFocus({ onSchedule } = {}) {
                     <span className="cf-pillar-badge">{area.badge}</span>
                   </div>
 
-                  <div className="cf-stage-wrap">
+                  <div className={`cf-stage-wrap ${loadedMap[area.id] ? "is-loaded" : ""}`}>
                     <img
                       src={area.image}
                       alt={area.title}
                       className="cf-photo"
                       style={{ objectPosition: area.pos }}
                       loading="eager"
-                      decoding="async"
+                      decoding="sync"
+                      onLoad={() => setLoadedMap((prev) => (prev[area.id] ? prev : { ...prev, [area.id]: true }))}
                     />
                     <div className="cf-photo-scrim" aria-hidden="true" />
                     <div className="cf-floating-badge" aria-hidden="true">
@@ -437,8 +464,6 @@ export default function ClinicalFocus({ onSchedule } = {}) {
 }
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-
 .cf-root {
   position: relative;
   background: #F3F2EC;
@@ -537,19 +562,19 @@ const CSS = `
   perspective: 1100px;
   display: flex;
   opacity: 0;
-  transition: opacity 0.72s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cf-card-slot:nth-child(1) {
-  transform: perspective(1100px) rotateY(16deg) translate3d(-26px, 24px, -30px);
+  transform: perspective(1100px) rotateY(10deg) translate3d(-16px, 16px, 0);
   transition-delay: 0ms;
 }
 .cf-card-slot:nth-child(2) {
-  transform: perspective(1100px) rotateX(16deg) translate3d(0, 34px, -65px) scale(0.94);
-  transition-delay: 110ms;
+  transform: perspective(1100px) rotateX(10deg) translate3d(0, 20px, 0) scale(0.96);
+  transition-delay: 60ms;
 }
 .cf-card-slot:nth-child(3) {
-  transform: perspective(1100px) rotateY(-16deg) translate3d(26px, 24px, -30px);
-  transition-delay: 220ms;
+  transform: perspective(1100px) rotateY(-10deg) translate3d(16px, 16px, 0);
+  transition-delay: 120ms;
 }
 .cf-root.is-revealed .cf-card-slot {
   opacity: 1;
@@ -568,7 +593,6 @@ const CSS = `
   --ry: 0deg;
   --mx: 50%;
   --my: 30%;
-  transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
@@ -668,7 +692,6 @@ const CSS = `
   justify-content: flex-start;
   gap: 10px;
   margin-bottom: 18px;
-  transform: translateZ(18px);
 }
 .cf-pillar-badge {
   padding: 5px 11px;
@@ -685,15 +708,28 @@ const CSS = `
   border-radius: 22px;
   overflow: hidden;
   margin-bottom: 20px;
-  transform-style: preserve-3d;
-  transform: translateZ(34px);
   box-shadow: 0 16px 32px rgba(11, 33, 56, 0.14);
 }
+.cf-stage-wrap:not(.is-loaded)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #e5eee9 20%, #f3f8f5 45%, #e5eee9 70%);
+  background-size: 200% 100%;
+  animation: cfShimmer 1.3s linear infinite;
+}
+@keyframes cfShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
 .cf-photo {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cf-card:hover .cf-photo {
@@ -712,12 +748,10 @@ const CSS = `
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.95);
   display: grid;
   place-items: center;
   box-shadow: 0 6px 16px rgba(11, 33, 56, 0.22);
-  transform-style: preserve-3d;
 }
 .cf-orb-ring {
   position: absolute;
@@ -744,7 +778,6 @@ const CSS = `
   display: flex;
   flex-direction: column;
   flex: 1;
-  transform-style: preserve-3d;
 }
 .cf-title {
   margin: 0;
@@ -753,13 +786,11 @@ const CSS = `
   font-size: 1.36rem;
   line-height: 1.18;
   letter-spacing: -0.02em;
-  transform: translateZ(24px);
 }
 .cf-desc {
   margin: 10px 0 0;
   font-size: 0.92rem;
   line-height: 1.56;
-  transform: translateZ(14px);
 }
 
 .cf-wave-box {
@@ -790,7 +821,6 @@ const CSS = `
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  transform: translateZ(20px);
 }
 .cf-tag {
   padding: 5px 10px;
@@ -842,7 +872,6 @@ const CSS = `
   flex-wrap: wrap;
   gap: 10px;
   align-items: stretch;
-  transform: translateZ(24px);
 }
 .cf-pathway-btn {
   flex: 1 1 172px;
@@ -1173,10 +1202,10 @@ const CSS = `
   .cf-card-slot .cf-card {
     padding: 20px;
     border-radius: 26px;
-    transform: perspective(900px) scale(0.94) rotateY(4deg);
-    opacity: 0;
+    transform: perspective(900px) scale(0.95) rotateY(2deg);
+    opacity: 0.55;
     pointer-events: none;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.3s ease;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.3s ease;
   }
   .cf-card-slot.is-slide-active .cf-card {
     transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1);

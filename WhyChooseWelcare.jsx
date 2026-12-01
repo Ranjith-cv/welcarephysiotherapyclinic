@@ -88,7 +88,7 @@ export default function WhyChooseWelcare() {
             <span>5.0 {"\u2605"} Google Rated</span><span>23 Modalities</span>
           </div>
 
-          <AnatomyModel kind="knee" />
+          <AnatomyModel kind="knee" showCaption={false} />
         </div>
         <div className="right">
           {CARDS.map((s, i) => <Card key={s.n} s={s} i={i} />)}

@@ -75,11 +75,37 @@ const CARDS = [
   },
 ];
 
+const preloadedImages = new Set();
+
+function preloadServiceImages() {
+  if (typeof Image === "undefined") return;
+  for (const card of CARDS) {
+    if (!card.image || preloadedImages.has(card.image)) continue;
+    preloadedImages.add(card.image);
+    const img = new Image();
+    img.decoding = "sync";
+    img.src = card.image;
+    img.decode?.().catch(() => {});
+  }
+}
+
 export default function ServiceCards({ embedded = false } = {}) {
   const rootRef = useRef(null);
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
+  const [loadedMap, setLoadedMap] = useState({});
   const total = CARDS.length;
+
+  useEffect(() => {
+    preloadServiceImages();
+    const imgs = rootRef.current?.querySelectorAll("img.sc-photo-img");
+    if (!imgs) return;
+    const ready = {};
+    imgs.forEach((img, i) => {
+      if (img.complete && img.naturalWidth && CARDS[i]) ready[CARDS[i].id] = true;
+    });
+    if (Object.keys(ready).length) setLoadedMap((prev) => ({ ...prev, ...ready }));
+  }, []);
 
   useEffect(() => {
     if (hovered) return;
@@ -209,14 +235,15 @@ export default function ServiceCards({ embedded = false } = {}) {
                     <div className="sc-border-glow" aria-hidden="true" />
                     <div className="sc-reflection" aria-hidden="true" />
 
-                    <div className="sc-photo-frame">
+                    <div className={`sc-photo-frame ${loadedMap[card.id] ? "is-loaded" : ""}`}>
                       <img
                         src={card.image}
                         alt={card.title}
                         className="sc-photo-img"
                         style={{ objectPosition: card.pos }}
                         loading="eager"
-                        decoding="async"
+                        decoding="sync"
+                        onLoad={() => setLoadedMap((prev) => (prev[card.id] ? prev : { ...prev, [card.id]: true }))}
                       />
                       <div className="sc-photo-scrim" aria-hidden="true" />
                       <span className="sc-photo-bar" aria-hidden="true" />
@@ -287,8 +314,6 @@ export default function ServiceCards({ embedded = false } = {}) {
 }
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-
 .sc-root {
   min-height: 100vh;
   width: 100%;
@@ -350,7 +375,6 @@ const CSS = `
   position: absolute;
   width: 356px;
   height: 486px;
-  transform-style: preserve-3d;
   transform: translate3d(calc(var(--offset, 0) * clamp(198px, 25vw, 298px)), 0, var(--tz, 0px)) rotateY(var(--ry, 0deg)) scale(var(--scale, 1));
   transition:
     transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
@@ -369,7 +393,6 @@ const CSS = `
   --ry: 0deg;
   --gx: 50%;
   --gy: 30%;
-  transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -384,7 +407,6 @@ const CSS = `
   background: var(--accent);
   filter: blur(42px);
   opacity: 0.18;
-  transform: translateZ(-28px);
   pointer-events: none;
   transition: opacity 0.5s ease;
 }
@@ -396,15 +418,12 @@ const CSS = `
   height: 100%;
   border-radius: 26px;
   padding: 18px 20px 22px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 249, 247, 0.94) 55%, rgba(238, 245, 242, 0.98) 100%);
-  backdrop-filter: blur(20px) saturate(155%);
-  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.99) 0%, rgba(246, 249, 247, 0.96) 55%, rgba(238, 245, 242, 0.99) 100%);
   box-shadow: 0 24px 54px rgba(11, 33, 56, 0.13), inset 0 1px 0 #FFFFFF;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  transform-style: preserve-3d;
 }
 
 .sc-border-glow {
@@ -440,9 +459,18 @@ const CSS = `
   overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 16px 32px rgba(11, 33, 56, 0.15), 0 0 0 1px var(--accent-soft);
-  transform: translateZ(42px);
-  background: #E9F0ED;
+  background: linear-gradient(110deg, #e5eee9 20%, #f2f7f4 45%, #e5eee9 70%);
+  background-size: 200% 100%;
+  animation: scShimmer 1.3s linear infinite;
   flex-shrink: 0;
+}
+.sc-photo-frame.is-loaded {
+  background: #E9F0ED;
+  animation: none;
+}
+@keyframes scShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
 }
 
 .sc-photo-img {
@@ -450,6 +478,8 @@ const CSS = `
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .sc-slot.is-center:hover .sc-photo-img {
@@ -473,7 +503,6 @@ const CSS = `
 }
 
 .sc-content {
-  transform-style: preserve-3d;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -489,7 +518,6 @@ const CSS = `
   line-height: 1.22;
   letter-spacing: -0.02em;
   color: #0B2138;
-  transform: translateZ(34px);
 }
 
 .sc-desc {
@@ -497,7 +525,6 @@ const CSS = `
   font-size: 0.85rem;
   line-height: 1.5;
   color: #4A5D73;
-  transform: translateZ(20px);
 }
 
 .sc-chips {
@@ -505,7 +532,6 @@ const CSS = `
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  transform: translateZ(40px);
 }
 
 .sc-root .sc-chip {

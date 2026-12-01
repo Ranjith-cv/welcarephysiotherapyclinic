@@ -7,7 +7,7 @@ import kneeMotion from "./images/anatomy/knee-motion.webp";
 import "./anatomy.css";
 
 const load = () => import("./anatomyScene.js");
-export default function AnatomyModel({ kind }) {
+export default function AnatomyModel({ kind, showCaption = true }) {
   const ref = useRef(null);
   const [interactive, setInteractive] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -23,12 +23,14 @@ export default function AnatomyModel({ kind }) {
           <img src={kind === "spine" ? spinePoster : kneePoster} alt="" width="400" height="400" />
         </picture>
       </div>
-      <figcaption><strong>{title}</strong>
-        {!unavailable && <button type="button" aria-pressed={interactive} onClick={() => setInteractive(value => !value)}>
-          {interactive ? "Return to preview" : "Rotate in 3D"}
-        </button>}
-      </figcaption>
-      <small>Adapted from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a> © DBCLS · <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 JP</a></small>
+      {showCaption && <>
+        <figcaption><strong>{title}</strong>
+          {!unavailable && <button type="button" aria-pressed={interactive} onClick={() => setInteractive(value => !value)}>
+            {interactive ? "Return to preview" : "Rotate in 3D"}
+          </button>}
+        </figcaption>
+        <small>Adapted from <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a> © DBCLS · <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 JP</a></small>
+      </>}
     </figure>
   );
 }

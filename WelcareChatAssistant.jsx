@@ -74,6 +74,7 @@ export default function WelcareChatAssistant({ onBookService }) {
     <div className="clinic-chat">
       <button className="chat-launch" type="button" aria-label="Open Welcare physiotherapist assistant" title="Chat with Welcare" aria-haspopup="dialog" aria-controls="clinic-chat-dialog" aria-expanded={open}
         onClick={() => { dialog.current.showModal(); setOpen(true); }}>
+        <span className="chat-bubble" aria-hidden="true">Hi!</span>
         <Suspense fallback={<span className="chat-character-stage" data-fallback="true" aria-hidden="true" />}>
           <PhysiotherapistAvatar />
         </Suspense>
@@ -81,6 +82,9 @@ export default function WelcareChatAssistant({ onBookService }) {
       <dialog id="clinic-chat-dialog" ref={dialog} className="chat-panel" aria-labelledby="clinic-chat-title" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) { const b = dialog.current.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close(); } }}>
         <header className="chat-head">
+          <Suspense fallback={<span className="chat-head-avatar" data-fallback="true" aria-hidden="true" />}>
+            <PhysiotherapistAvatar variant="badge" />
+          </Suspense>
           <div className="chat-head-copy"><h2 id="clinic-chat-title">Welcare assistant</h2></div>
           <button type="button" className="chat-close" aria-label="Close clinic chat" onClick={close} autoFocus>×</button>
         </header>
