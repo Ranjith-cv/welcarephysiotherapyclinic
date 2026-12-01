@@ -75,6 +75,12 @@ export default function LoadingScreen({ onComplete }) {
           const assets = new Map(animation.assets.map((asset) => [asset.id, asset]));
           const images = new Map();
           const layers = animation.layers.filter((layer) => layer.ty === 2);
+          const segments = [];
+          for (const layer of layers) {
+            const previous = segments[segments.length - 1];
+            if (previous && previous.refId === layer.refId && previous.end === layer.ip) previous.end = layer.op;
+            else segments.push({ refId: layer.refId, start: layer.ip, end: layer.op });
+          }
 
           const getImage = (id) => {
             if (images.has(id)) return images.get(id);
@@ -92,26 +98,36 @@ export default function LoadingScreen({ onComplete }) {
           };
           const drawFrame = (frame) => {
             context.clearRect(0, 0, animation.w, animation.h);
-            let drewFrame = false;
-            for (const layer of layers) {
-              if (frame < layer.ip || frame >= layer.op) continue;
-              const image = images.get(layer.refId);
-              if (!image?.complete || !image.naturalWidth) return false;
-              context.drawImage(image, 0, 0, animation.w, animation.h);
-              drewFrame = true;
-            }
-            return drewFrame;
+            const index = Math.max(0, segments.findIndex((segment) => frame < segment.end));
+            const current = segments[index];
+            const previous = segments[index - 1];
+            const currentImage = images.get(current?.refId);
+            const previousImage = previous && images.get(previous.refId);
+            if (!currentImage?.complete || !currentImage.naturalWidth) return false;
+            if (previous && (!previousImage?.complete || !previousImage.naturalWidth)) return false;
+
+            const blend = previous
+              ? Math.max(0, Math.min(1, (frame - current.start + 1) / (current.end - current.start)))
+              : 1;
+            context.globalAlpha = previous ? 1 - blend : 1;
+            if (previous) context.drawImage(previousImage, 0, 0, animation.w, animation.h);
+            context.globalAlpha = blend;
+            context.drawImage(currentImage, 0, 0, animation.w, animation.h);
+            context.globalAlpha = 1;
+            return true;
           };
 
           canvas.width = animation.w;
           canvas.height = animation.h;
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = "high";
           let warmedThrough = animation.ip;
           const initialWarm = Math.min(animation.op, animation.ip + 18);
           await preloadRange(animation.ip, initialWarm);
           if (cancelled || bailedOut) return;
           warmedThrough = initialWarm;
 
-          const frameInterval = 1000 / (window.matchMedia("(max-width: 780px), (pointer: coarse)").matches ? 30 : 60);
+          const frameInterval = 1000 / 60;
           const animationStarted = performance.now();
           let lastFrame = -1;
           let lastDrawAt = 0;
