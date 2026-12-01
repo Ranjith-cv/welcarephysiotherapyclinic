@@ -207,7 +207,7 @@ export default function VisitBooking({
                 <p className="vb-addr">{address}</p>
                 <div className="vb-hours-pill">
                   <span className="vb-live-dot" aria-hidden="true" />
-                  <span>Open today · Closes 6:00 PM</span>
+                  <span>Mon–Sat · Closes at 6:00 PM · Sunday closed</span>
                 </div>
               </div>
 
@@ -883,7 +883,7 @@ const CSS = `
   border: 1.5px solid #D9E2DF;
   background: #F4F7F6;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 16px;
   color: #0B1F26;
   box-shadow: inset 0 2px 4px rgba(9, 20, 26, 0.05), 0 1px 0 #FFFFFF;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -1263,7 +1263,7 @@ const CSS = `
 @media (max-width: 959px) {
   .vb-grid {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: 28px;
   }
 }
 
@@ -1291,6 +1291,11 @@ const CSS = `
     border-radius: 24px;
     padding: 22px 18px;
   }
+  .vb-root { padding: 52px 0 64px; }
+  .vb-grid { gap: 30px; }
+  .vb-form { margin-top: 20px; gap: 20px; }
+  .vb-row { gap: 16px; }
+  .vb-field { gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

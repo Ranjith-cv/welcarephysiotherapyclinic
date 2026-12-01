@@ -4,13 +4,15 @@ import { studio } from "./ModelStudio.js";
 
 const cards = new Set();
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const lowPower = matchMedia("(max-width: 780px), (pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
+const frameInterval = 1000 / (lowPower ? 30 : 60);
 let context, camera, raf = 0, last = 0;
 
 function createModel(kind) {
   const root = new T.Group();
   const metal = (color, metalness, roughness) => new T.MeshStandardMaterial({ color, metalness, roughness });
   const gold=metal(0xdbab4b,.79,.26), steel=metal(0xb0c4c3,.76,.29), dark=metal(0x293d42,.29,.39);
-  const teal=metal(0x218d80,.38,.32), ivory=metal(0xe7e0ca,.07,.65), blue=metal(0x4281a2,.25,.37);
+  const teal=metal(0x218d80,.38,.32), ivory=metal(0xe7e0ca,.07,.65), blue=metal(0x4281a2,.48,.28);
   let animate = () => {};
   function mesh(g,m,x=0,y=0,z=0,parent=root) {
     const obj=new T.Mesh(g,m);obj.position.set(x,y,z);parent.add(obj);return obj;
@@ -48,7 +50,7 @@ function createModel(kind) {
     heights.forEach((h,i)=>bars.push(box(.24,h,.33,teal,(i-2)*.35,0,0)));
     animate=t=>bars.forEach((b,i)=>{b.scale.y=.87+.13*Math.sin(t*1.2+i*.55);b.position.y=-.66+heights[i]*b.scale.y/2;});
   } else if(kind==="gimbal" || kind==="neuro") {
-    const outer=ring(.81,.056,steel), middle=ring(.61,.053,teal,0,0,0,outer), inner=ring(.39,.044,gold,0,0,0,middle);
+    const outer=ring(.81,.056,steel), middle=ring(.61,.053,blue,0,0,0,outer), inner=ring(.39,.044,gold,0,0,0,middle);
     sphere(.20,kind==="neuro"?teal:gold,0,0,0);
     animate=t=>{outer.rotation.y=.43+.45*Math.sin(t*.6);middle.rotation.x=.7+t*.48;inner.rotation.y=t*.72;};
   } else if(kind==="pain" || kind==="scan") {
@@ -99,8 +101,8 @@ function draw(t) {
   if (document.hidden) return;
   const active = [...cards].filter(entry => entry.visible);
   if (!active.length) return;
-  // Small decorative icons use a lower cadence to leave room for scrolling.
-  if (motion.matches || t-last>=1000/30-1) {
+  // Keep desktop models smooth while capping mobile and low-core devices at 30 fps.
+  if (motion.matches || t-last>=frameInterval-1) {
     last=t;
     for(const entry of active){
       const {root,animate}=entry.model;

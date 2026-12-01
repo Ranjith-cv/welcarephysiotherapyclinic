@@ -6,7 +6,7 @@ import AnatomyModel from "./AnatomyModel.jsx";
 const STATS = [
   { k: "coin", c: "#EDB95B", tag: "VERIFIED SCORE", to: 5, dec: 1, suf: "", label: "Google rating", foot: "Based on 110 Google reviews" },
   { k: "bars", c: "#5ED9C0", tag: "LOCAL TRUST", to: 110, dec: 0, suf: "+", label: "Patient reviews", foot: "Shared by real patients" },
-  { k: "gimbal", c: "#A9DCD3", tag: "CLINICAL SCOPE", to: 23, dec: 0, suf: "", label: "Treatments offered", foot: "Orthopaedic to neurological care" },
+  { k: "gimbal", c: "#83B8FF", tag: "CLINICAL SCOPE", to: 23, dec: 0, suf: "", label: "Treatments offered", foot: "Orthopaedic to neurological care" },
 ];
 
 function useIn(th = 0.2) {
@@ -259,15 +259,19 @@ const CSS = `
 .ab-hr{border:0;height:1px;background:#E2DED4;margin:0 0 34px}
 /* stat cards: dark premium glass */
 .ab-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1400px}
-.ab-cw{opacity:0;transform:perspective(900px) rotateX(40deg) translateY(80px);transform-origin:50% 100%;transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.ab-cw{opacity:0;transform:perspective(1100px) rotateX(32deg) translate3d(0,64px,-45px);transform-origin:50% 100%;transition:opacity .85s,transform .85s cubic-bezier(.16,1,.3,1);will-change:transform}
 .ab-cw.in{opacity:1;transform:none}
-.ab-flt{animation:abFlt 7s ease-in-out infinite;height:100%}
+.ab-flt{animation:abFlt 8s cubic-bezier(.45,0,.55,1) infinite;height:100%}
 @keyframes abFlt{50%{transform:translateY(-6px)}}
-.ab-sc{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out}
+.ab-sc{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;height:100%;transform-style:preserve-3d;transform:perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .18s ease-out;isolation:isolate}
 .ab-slab{position:absolute;inset:10px 6px -10px;border-radius:24px;background:#071419;box-shadow:0 34px 50px rgba(11,31,38,.35);transform:translateZ(-16px);transition:transform .4s}
 .ab-sc:hover .ab-slab{transform:translateZ(-34px)}
-.ab-face{position:relative;height:100%;min-height:216px;border-radius:24px;padding:16px 18px 16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid transparent;background:linear-gradient(165deg,#14363E,#091A20) padding-box,linear-gradient(135deg,rgba(237,185,91,.8),rgba(255,255,255,.1) 42%,rgba(43,196,168,.6)) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -30px 50px rgba(0,0,0,.25);color:#fff}
-.ab-face::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/16px 16px,radial-gradient(260px 200px at 100% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
+.ab-face{position:relative;height:100%;min-height:228px;border-radius:24px;padding:17px 18px 16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid transparent;background:linear-gradient(165deg,#152e38 0%,#0b2028 56%,#07171e 100%) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,white),rgba(255,255,255,.12) 42%,color-mix(in srgb,var(--c) 56%,#103b49)) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -30px 50px rgba(0,0,0,.24),0 16px 32px rgba(11,31,38,.12);color:#fff;transition:box-shadow .4s ease,filter .4s ease}
+.ab-cw:nth-child(2) .ab-face{background:linear-gradient(165deg,#103b42 0%,#09262c 56%,#07171e 100%) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,white),rgba(255,255,255,.12) 42%,#167e79) border-box}
+.ab-cw:nth-child(3) .ab-face{background:linear-gradient(165deg,#112d46 0%,#0a202e 56%,#07171e 100%) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,white),rgba(255,255,255,.12) 42%,#2867aa) border-box}
+.ab-sc:hover .ab-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -30px 50px rgba(0,0,0,.2),0 24px 48px color-mix(in srgb,var(--c) 20%,transparent);filter:saturate(1.12)}
+.ab-face::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.4px) 0 0/17px 17px,radial-gradient(300px 240px at var(--mx) var(--my),color-mix(in srgb,var(--c) 24%,transparent),transparent 72%),linear-gradient(125deg,transparent 38%,rgba(255,255,255,.035) 52%,transparent 66%);background-size:17px 17px,auto,230% 230%;background-position:0 0,center,0% 0%;animation:abPrism 12s ease-in-out infinite;pointer-events:none}
+@keyframes abPrism{0%,100%{background-position:0 0,center,0% 0%}50%{background-position:0 0,center,100% 100%}}
 .ab-face::after{content:"";position:absolute;top:-10%;bottom:-10%;width:45%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);animation:abSheen 8s ease-in-out infinite;animation-delay:var(--d);pointer-events:none}
 @keyframes abSheen{0%,60%{left:-70%}100%{left:130%}}
 .ab-tag{position:relative;display:inline-flex;align-items:center;gap:8px;color:var(--c);font-weight:700;font-size:.66rem;letter-spacing:.18em}
@@ -301,7 +305,7 @@ const CSS = `
 .ab-lf{background:linear-gradient(#2d9d8b,#0b4a42)}
 .ab-tp2{background:linear-gradient(#d9fff5,#8ff0dd)}
 .ab-plinth{left:-6px;top:96px;width:112px;height:10px;border-radius:5px;background:linear-gradient(#cfe3df,#6e8a86);box-shadow:0 8px 14px rgba(0,0,0,.4)}
-.ab-gring{border-radius:50%;background:conic-gradient(#e9f7f4,#5aa89d,#cdeee8,#2d6f66,#e9f7f4);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.ab-gring{border-radius:50%;background:conic-gradient(#dcecff,#5593d1,#b7d7ff,#285b92,#dcecff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
 .ab-g1{left:0;top:0;width:100px;height:100px;animation:abGy 7s linear infinite}
 .ab-g2{left:13px;top:13px;width:74px;height:74px;animation:abGx 5s linear infinite}
 .ab-g3{left:26px;top:26px;width:48px;height:48px;animation:abGz 3.5s linear infinite}

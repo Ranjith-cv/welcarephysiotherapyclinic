@@ -111,7 +111,7 @@ export default function ScrollHero() {
             <p className="hero-lead hero-copy-stack">
               {chapters.map(({ lead }, index) => <span key={lead} aria-hidden={index !== chapter}>{lead}</span>)}
             </p>
-            <p className="hero-meta">Open today until 6 PM · 5.0 ★ from 110 Google reviews</p>
+            <p className="hero-meta">Monday–Saturday · Closes at 6 PM · Sunday closed · 5.0 ★ from 110 Google reviews</p>
           </div>
         </div>
       </div>

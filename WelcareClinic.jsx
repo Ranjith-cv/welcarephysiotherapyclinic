@@ -10,7 +10,7 @@ import PatientTestimonials from "./PatientTestimonials.jsx";
 import VisitBooking from "./VisitBooking.jsx";
 import WelcareChatAssistant from "./WelcareChatAssistant.jsx";
 import ScrollHero from "./ScrollHero.jsx";
-import clinicLogo from "./welcare-logo.png";
+import clinicLogo from "./welcare-logo.webp";
 
 const PHONE = "09633336625";
 const PHONE_TXT = "096333 36625";
@@ -199,7 +199,7 @@ const FAQS = [
   },
   {
     q: "Where is Welcare located and what are your hours?",
-    a: "We are located on Kunnummal Rd, Kottacherry, Puthiyavalapu, Kanhangad, Kerala 671315. The clinic is open today and closes at 6:00 PM.",
+    a: "We are located on Kunnummal Rd, Kottacherry, Puthiyavalapu, Kanhangad, Kerala 671315. Clinic hours are Monday to Saturday, until 6:00 PM. The clinic is closed on Sunday.",
   },
 ];
 
@@ -1701,7 +1701,7 @@ export default function WelcareClinic() {
             <a className="footer-phone" href={`tel:${PHONE}`}>
               {PHONE_TXT}
             </a>
-            <span>Open today · Closes 6:00 PM</span>
+            <span>Mon–Sat · Closes at 6:00 PM · Sunday closed</span>
             <button type="button" className="footer-top-btn" onClick={() => go("top")}>
               Back to top ↑
             </button>
@@ -1881,7 +1881,7 @@ const CSS = `
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 10px 32px rgba(4, 10, 14, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, border-radius 0.25s ease;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, border-radius 0.25s ease, width 0.3s ease;
 }
 .nav.solid {
   background: rgba(255, 255, 255, 0.26);
@@ -1907,7 +1907,7 @@ const CSS = `
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 14px rgba(2, 10, 14, 0.16);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease, background 0.25s ease;
 }
 .brand:hover .brand-pill {
   transform: translateY(-1px);
@@ -1918,7 +1918,8 @@ const CSS = `
 }
 .brand-logo-img {
   display: block;
-  height: 30px;
+  height: 42px;
+  max-width: min(34vw, 220px);
   width: auto;
   object-fit: contain;
 }
@@ -1926,7 +1927,7 @@ const CSS = `
   padding: 6px 14px;
 }
 .footer-pill .brand-logo-img {
-  height: 36px;
+  height: 42px;
 }
 .brand small {
   font-weight: 500;
@@ -1959,6 +1960,7 @@ const CSS = `
   gap: 2px;
 }
 .nav nav button {
+  min-height: 40px;
   padding: 7px 12px;
   border-radius: 999px;
   font-size: 0.88rem;
@@ -1967,6 +1969,7 @@ const CSS = `
 }
 .nav nav button:hover {
   background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
 }
 .nav nav button.nav-active {
   background: rgba(22, 193, 103, 0.24);
@@ -1984,7 +1987,7 @@ const CSS = `
 }
 .nav nav .btn-nav {
   margin-left: 6px;
-  background: #009E49;
+  background: linear-gradient(135deg, #12ad5b, #087e42);
   color: #FFFFFF;
   font-weight: 600;
   padding: 8px 17px;
@@ -1994,7 +1997,7 @@ const CSS = `
   color: #FFFFFF;
 }
 .nav.solid nav .btn-nav {
-  background: #009E49;
+  background: linear-gradient(135deg, #12ad5b, #087e42);
   color: #FFFFFF;
 }
 .nav.solid nav .btn-nav:hover {
@@ -2015,7 +2018,10 @@ const CSS = `
   height: 1.75px;
   background: currentColor;
   border-radius: 2px;
+  transition: transform .25s ease, opacity .2s ease;
 }
+.nav.menu-open .burger i:first-child { transform: translateY(3.9px) rotate(45deg); }
+.nav.menu-open .burger i:last-child { transform: translateY(-3.9px) rotate(-45deg); }
 
 /* Shared Buttons & Eyebrows */
 .eyebrow {
@@ -3621,7 +3627,7 @@ const CSS = `
 }
 
 @media (max-width: 940px) {
-  .nav { padding: 9px 14px 9px 18px; }
+  .nav { top: 10px; padding: 7px 10px 7px 14px; width: calc(100% - 24px); }
   .nav.menu-open { border-radius: 20px; }
   .burger { display: flex; }
   .nav nav {
@@ -3631,15 +3637,17 @@ const CSS = `
     right: 0;
     flex-direction: column;
     align-items: stretch;
-    border-radius: 18px;
+    border-radius: 20px;
     background: #09141A;
     border: 1px solid rgba(255, 255, 255, 0.22);
     color: var(--alabaster);
-    padding: 14px 18px 18px;
+    padding: 12px;
     gap: 6px;
     display: none;
     box-shadow: 0 22px 46px rgba(4, 10, 14, 0.56);
   }
+  .nav nav button:not(.btn-nav) { min-height: 44px; border-radius: 12px; }
+  .nav nav .btn-nav { min-height: 46px; border-radius: 14px; }
   .nav.solid nav {
     background: #FFFFFF;
     color: var(--obsidian);
@@ -3675,8 +3683,8 @@ const CSS = `
   .hero-meta { margin-top: 12px; font-size: 0.82rem; }
   .brand small { display: none; }
   .brand-pill { padding: 4px 10px; }
-  .brand-logo-img { height: 24px; }
-  .footer-pill .brand-logo-img { height: 32px; }
+  .brand-logo-img { height: 34px; max-width: min(48vw, 190px); }
+  .footer-pill .brand-logo-img { height: 36px; max-width: 220px; }
   .footer { padding: 44px 0 156px; }
   .footer-inner { gap: 22px; }
   .footer-links { gap: 12px 18px; white-space: normal; }

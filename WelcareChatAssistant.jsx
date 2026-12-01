@@ -5,7 +5,7 @@ import chatCharacter from "./images/chat-character.svg";
 const PHONE = "09633336625";
 const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnummal+Rd+Kottacherry+Kanhangad";
 const TOPICS = ["Book an appointment", "Hours and directions", "Available treatments", "Home visits"];
-const VISIT = "The clinic is on Kunnummal Road, Kottacherry, Kanhangad. Call 096333 36625 to confirm opening hours and appointment availability.";
+const VISIT = "The clinic is on Kunnummal Road, Kottacherry, Kanhangad. Clinic hours are Monday to Saturday until 6:00 PM; the clinic is closed on Sunday. Call 096333 36625 to confirm appointment availability.";
 
 function replyTo(question) {
   const q = question.toLowerCase();
