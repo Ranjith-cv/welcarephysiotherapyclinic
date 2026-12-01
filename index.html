@@ -17,8 +17,11 @@
     />
     <link rel="preload" as="image" href="./images/hero/frame_001.jpg" fetchpriority="high" />
     <style>
-      html { scroll-padding-top: 96px; }
+      html { scroll-padding-top: 96px; scroll-behavior: smooth; }
       html, body { margin: 0; padding: 0; background: #FAF9F5; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
     </style>
   </head>
   <body>

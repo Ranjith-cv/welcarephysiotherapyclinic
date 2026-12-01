@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import "./clinic-chat.css";
+import chatCharacter from "./images/chat-character.svg";
 
 const PHONE = "09633336625";
 const MAP = "https://maps.google.com/maps?q=Welcare+Physiotherapy+clinic+Kunnummal+Rd+Kottacherry+Kanhangad";
@@ -28,6 +29,22 @@ function replyTo(question) {
 
 function ChatIcon() {
   return <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 17.5 3.8 21l4.7-1.7H17a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v6.8a4 4 0 0 0 2 3.7Z"/><path d="M7.5 8.5h9m-9 4h6"/></svg>;
+}
+
+function ChatCharacter() {
+  return (
+    <span className="chat-character" aria-hidden="true">
+      <span className="chat-character-aura" />
+      <span className="chat-character-body">
+        <span className="chat-character-cap"><i /><i /></span>
+        <span className="chat-character-head">
+          <i className="chat-character-eye left" /><i className="chat-character-eye right" />
+          <i className="chat-character-smile" />
+        </span>
+        <span className="chat-character-coat"><i /><b /></span>
+      </span>
+    </span>
+  );
 }
 
 export default function WelcareChatAssistant({ onBookService }) {
@@ -69,7 +86,13 @@ export default function WelcareChatAssistant({ onBookService }) {
   return (
     <div className="clinic-chat">
       <button className="chat-launch" type="button" aria-label="Open clinic chat" aria-haspopup="dialog" aria-controls="clinic-chat-dialog" aria-expanded={open}
-        onClick={() => { dialog.current.showModal(); setOpen(true); }}><ChatIcon /><span>Clinic chat</span></button>
+        onClick={() => { dialog.current.showModal(); setOpen(true); }}>
+        <span className="chat-character-stage">
+          <img src={chatCharacter} alt="" width="52" height="52" />
+          <ChatCharacter />
+        </span>
+        <span>Clinic chat</span>
+      </button>
       <dialog id="clinic-chat-dialog" ref={dialog} className="chat-panel" aria-labelledby="clinic-chat-title" onClose={() => setOpen(false)}
         onClick={e => { if (e.target === dialog.current) { const b = dialog.current.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) close(); } }}>
         <header className="chat-head">
