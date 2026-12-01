@@ -3653,10 +3653,26 @@ const CSS = `
 
 @media (max-width: 780px) {
   .services-bento > div { grid-column: span 12 !important; }
+  .hero-sticky { justify-content: flex-end; }
+  .hero-media {
+    bottom: auto;
+    height: 58svh;
+    background: radial-gradient(ellipse at 50% 38%, rgba(30, 98, 91, 0.24), transparent 70%), #09141a;
+  }
+  .hero-video {
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+  }
   .hero-overlay {
     background:
-      linear-gradient(to bottom, rgba(9, 20, 26, 0.72) 0%, rgba(9, 20, 26, 0.84) 65%, rgba(9, 20, 26, 0.94) 100%);
+      linear-gradient(to bottom, rgba(9, 20, 26, 0.12) 0%, rgba(9, 20, 26, 0.12) 44%, rgba(9, 20, 26, 0.78) 73%, rgba(9, 20, 26, 0.97) 100%);
   }
+  .hero-inner { padding-top: 0; padding-bottom: clamp(76px, 11svh, 112px); }
+  .hero-content { max-width: 36rem; }
+  .hero-eyebrow { margin-bottom: 10px; }
+  .hero-lead { margin-top: 12px; }
+  .hero-meta { margin-top: 12px; font-size: 0.82rem; }
   .brand small { display: none; }
   .brand-pill { padding: 4px 10px; }
   .brand-logo-img { height: 24px; }

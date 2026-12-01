@@ -19,7 +19,7 @@ export default function ScrollHero() {
     const hero = heroRef.current;
     const video = videoRef.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const portrait = window.matchMedia("(max-width: 780px) and (orientation: portrait)");
+    const mobile = window.matchMedia("(max-width: 780px)");
     let raf = 0;
     let start = 0;
     let travel = 1;
@@ -46,7 +46,7 @@ export default function ScrollHero() {
         setChapter(next);
       }
       if (!visible || motion.matches) return;
-      if (!video.hasAttribute("src")) video.src = portrait.matches ? mobileVideo : desktopVideo;
+      if (!video.hasAttribute("src")) video.src = mobile.matches ? mobileVideo : desktopVideo;
       syncVideo();
     }
 
@@ -78,14 +78,14 @@ export default function ScrollHero() {
     resize.observe(video.parentElement);
     window.addEventListener("scroll", requestUpdate, { passive: true });
     motion.addEventListener("change", resetMedia);
-    portrait.addEventListener("change", resetMedia);
+    mobile.addEventListener("change", resetMedia);
     measure();
     return () => {
       resize.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", requestUpdate);
       motion.removeEventListener("change", resetMedia);
-      portrait.removeEventListener("change", resetMedia);
+      mobile.removeEventListener("change", resetMedia);
       video.removeEventListener("loadeddata", syncVideo);
       video.removeEventListener("seeked", syncVideo);
     };
